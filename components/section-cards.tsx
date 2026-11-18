@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
+  ChevronRight,
   Coffee,
   CookingPot,
   House,
@@ -95,7 +96,28 @@ export function SectionCards({ cards, lang }: { cards: SectionCardData[]; lang: 
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Mobile: righe compatte impilate */}
+      <div className="mt-4 flex flex-col gap-2 sm:hidden">
+        {cards.map((c) => {
+          const Icon = ICONS[c.icon] ?? Info;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setSelected(c.id)}
+              aria-haspopup="dialog"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-left shadow-sm transition-colors active:bg-secondary/60"
+            >
+              <Icon className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden />
+              <span className="flex-1 text-sm font-semibold leading-snug text-foreground">{c.title[lang]}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Desktop: card animate */}
+      <div className="mt-6 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c, i) => {
           const Icon = ICONS[c.icon] ?? Info;
           return (

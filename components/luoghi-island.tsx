@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ function imgSrc(src?: string): string {
   if (!src) return "";
   return src.startsWith("assets/") ? `/${src}` : src;
 }
+
+const PHOTO: Record<Lang, string> = { it: "Foto:", en: "Photo:", es: "Foto:", fr: "Photo :", de: "Foto:" };
 
 function PlaceCard({ place, lang, isEvents, hideImage }: { place: Place; lang: Lang; isEvents?: boolean; hideImage?: boolean }) {
   const [err, setErr] = useState(false);
@@ -47,10 +49,10 @@ function PlaceCard({ place, lang, isEvents, hideImage }: { place: Place; lang: L
           </div>
         ) : (
           <div
-            className="flex aspect-[16/10] w-full min-w-0 items-center justify-center bg-secondary text-4xl sm:aspect-auto sm:h-full sm:min-h-[190px]"
+            className="flex h-24 w-full min-w-0 items-center justify-center bg-secondary text-4xl sm:h-full sm:min-h-[190px]"
             aria-hidden="true"
           >
-            🏖️
+            {place.icon ?? "📍"}
           </div>
         ))}
       <CardContent className="min-w-0 p-4 md:p-5">
@@ -72,6 +74,14 @@ function PlaceCard({ place, lang, isEvents, hideImage }: { place: Place; lang: L
             </a>
           </Button>
         </div>
+        {place.credit && !hideImage ? (
+          <p className="mb-0 mt-3 text-xs text-muted-foreground">
+            {PHOTO[lang]}{" "}
+            <a href={place.credit.url} target="_blank" rel="noreferrer">
+              {place.credit.text}
+            </a>
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -88,6 +98,17 @@ export function LuoghiIsland({ lang }: { lang: Lang }) {
       document.getElementById(id)?.scrollIntoView({ block: "start" });
     }, 80);
   };
+
+  // Link diretti a una zona (chat di Marco): /permanenza/luoghi#spiagge
+  useEffect(() => {
+    const openFromHash = () => {
+      const key = window.location.hash.slice(1);
+      if (placeCategories.some((c) => c.id === key)) choose(key);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
 
   const back = () => {
     setActive(null);

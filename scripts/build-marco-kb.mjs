@@ -3,7 +3,7 @@
 // Rigenerare dopo ogni modifica ai contenuti, poi incrementare CACHE_VERSION in lib/marco-cache.ts.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { curated } from "../lib/kb/curated.mjs";
+import { faq } from "../lib/kb/faq.mjs";
 
 const LANGS = ["it", "en", "es", "fr", "de"];
 const MAX_TEXT = 300;
@@ -87,8 +87,11 @@ for (const slug of ["spesa", "trasporti", "parcheggio", "farmacie-emergenze", "c
   pagine[slug] = await import(`../lib/legacy/${slug}.generated.ts`);
 }
 
-// 1) voci curate a mano (priorità massima, includono i dati sensibili)
-for (const e of curated) add({ ...e, source: "curated" });
+// 1) risposte certe (lib/kb/faq.mjs), in 5 lingue: priorità massima
+for (const e of faq) {
+  const { id, cat, tags, it, en, es, fr, de } = e;
+  add({ id, cat, it, en, es, fr, de, tags_all: words(tags), source: "faq" });
+}
 
 // 2) luoghi: una voce per posto
 const GENERIC_LUOGHI = {

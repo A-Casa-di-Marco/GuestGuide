@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"guida","runtimeExecutable":"npm","runtimeArgs":["run","start"],"port":8787}]}

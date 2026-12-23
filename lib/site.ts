@@ -8,15 +8,18 @@ export const EMAIL_LABEL = "acasadimarco17@gmail.com";
 export const EMERGENCY_118 = "tel:118";
 export const EMERGENCY_112 = "tel:112";
 
+/** Codice Identificativo Nazionale della struttura (obbligatorio negli annunci). */
+export const CIN = "IT065116C2KBNNPOHQ";
+
 export const HERO_IMG = "/assets/garden-main.jpg";
 export const ROBIN_IMG = "/assets/pettirosso1.png";
 
 export const PARKING_IMG_BY_LANG: Record<string, string> = {
-  it: "/assets/parcheggiogiardino.png",
-  en: "/assets/parcheggioinglese.png",
-  es: "/assets/parcheggiospagnolo.png",
-  fr: "/assets/parcheggiofrancese.png",
-  de: "/assets/parcheggiogiardino.png",
+  it: "/assets/parcheggiogiardino.webp",
+  en: "/assets/parcheggioinglese.webp",
+  es: "/assets/parcheggiospagnolo.webp",
+  fr: "/assets/parcheggiofrancese.webp",
+  de: "/assets/parcheggiogiardino.webp",
 };
 
 export const NAV_ROUTES = [

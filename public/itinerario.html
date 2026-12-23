@@ -383,6 +383,24 @@
 </select>
 </div>
 <div class="question">
+<label data-it="Da che giorno? (facoltativo)" data-en="Starting on which day? (optional)" data-es="¿Desde qué día? (opcional)" data-fr="À partir de quel jour ? (facultatif)" data-de="Ab welchem Tag? (optional)" for="startDate">Da che giorno? (facoltativo)</label>
+<input id="startDate" type="date"/>
+</div>
+<div class="question">
+<label data-it="Il primo giorno..." data-en="On the first day..." data-es="El primer día..." data-fr="Le premier jour..." data-de="Am ersten Tag..." for="firstDay">Il primo giorno...</label>
+<select id="firstDay">
+<option data-it="Siamo già qui: giornata intera" data-en="We are already here: full day" data-es="Ya estamos aquí: día completo" data-fr="Nous sommes déjà là : journée entière" data-de="Wir sind schon da: ganzer Tag" value="full" selected="">Siamo già qui: giornata intera</option>
+<option data-it="Arriviamo nel pomeriggio" data-en="We arrive in the afternoon" data-es="Llegamos por la tarde" data-fr="Nous arrivons l’après-midi" data-de="Wir kommen am Nachmittag an" value="afternoon">Arriviamo nel pomeriggio</option>
+</select>
+</div>
+<div class="question">
+<label data-it="L’ultimo giorno..." data-en="On the last day..." data-es="El último día..." data-fr="Le dernier jour..." data-de="Am letzten Tag..." for="lastDay">L’ultimo giorno...</label>
+<select id="lastDay">
+<option data-it="Giornata intera" data-en="Full day" data-es="Día completo" data-fr="Journée entière" data-de="Ganzer Tag" value="full" selected="">Giornata intera</option>
+<option data-it="Ripartiamo: solo la mattina" data-en="We leave: morning only" data-es="Nos vamos: solo la mañana" data-fr="Nous repartons : le matin seulement" data-de="Wir reisen ab: nur der Vormittag" value="leave">Ripartiamo: solo la mattina</option>
+</select>
+</div>
+<div class="question">
 <label data-de="Wie bewegt ihr euch fort?" data-en="How are you getting around?" data-es="¿Cómo os movéis?" data-fr="Comment vous déplacez-vous ?" data-it="Come vi muovete?" for="transport">Come vi muovete?</label>
 <select id="transport">
 <option data-de="Wir haben ein Auto" data-en="We have a car" data-es="Tenemos coche" data-fr="Nous avons une voiture" data-it="Abbiamo l’auto" value="car">Abbiamo l’auto</option>
@@ -496,7 +514,7 @@
 </div>
 </div>
 <div class="actions">
-<button class="btn" data-de-html='Reiseplan erstellen &lt;span class="beta-badge"&gt;Beta&lt;/span&gt;' data-en-html='Generate itinerary &lt;span class="beta-badge"&gt;Beta&lt;/span&gt;' data-es-html='Generar itinerario &lt;span class="beta-badge"&gt;Beta&lt;/span&gt;' data-fr-html='Générer l’itinéraire &lt;span class="beta-badge"&gt;Beta&lt;/span&gt;' data-it-html='Genera itinerario &lt;span class="beta-badge"&gt;Beta&lt;/span&gt;' type="submit">Genera itinerario <span class="beta-badge">Beta</span></button>
+<button class="btn" data-de-html='Reiseplan erstellen' data-en-html='Generate itinerary' data-es-html='Generar itinerario' data-fr-html='Générer l’itinéraire' data-it-html='Genera itinerario' type="submit">Genera itinerario</button>
 <button class="btn light" data-de="Antworten löschen" data-en="Clear answers" data-es="Borrar respuestas" data-fr="Effacer les réponses" data-it="Cancella risposte" type="reset">Cancella risposte</button>
 </div>
 <p class="small-note" data-de="Tipp: Wenn ihr im Sommer reist, fahrt früh zur Amalfiküste, nach Pompeji oder Paestum und lasst Zeit, in den heißesten Stunden nach A Casa di Marco zurückzukehren." data-en="Tip: if you travel in summer, leave early for the Amalfi Coast, Pompeii or Paestum and leave room to come back to A Casa di Marco during the hottest hours." data-es="Consejo: si viajáis en verano, salid temprano hacia la Costa Amalfitana, Pompeya o Paestum y dejad espacio para volver a A Casa di Marco en las horas más calurosas." data-fr="Conseil : si vous voyagez en été, partez tôt pour la côte amalfitaine, Pompéi ou Paestum et laissez de la place pour rentrer à A Casa di Marco pendant les heures les plus chaudes." data-it="Suggerimento: se viaggiate in estate, partite presto per Costiera, Pompei o Paestum e lasciate spazio al rientro ad A Casa di Marco nelle ore più calde.">Suggerimento: se viaggiate in estate, partite presto per Costiera, Pompei o Paestum e lasciate spazio al rientro ad A Casa di Marco nelle ore più calde.</p>

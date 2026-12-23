@@ -12,6 +12,7 @@ const STRIP_IDS = {
   colazione: ["orderFormArea"],
   luoghi: ["place-choice-grid", "places-container"],
   mangiare: ["food-category"],
+  itinerario: ["resultSection"],
 };
 const STRIP_CLASSES = ["scroll-hint", "back-home"];
 const STRIP_CLASSES_PER_SLUG = {

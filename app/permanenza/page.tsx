@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   BookOpen,
   Bus,
@@ -16,7 +17,9 @@ import { SiteHeader } from "@/components/site-header";
 import { guideTiles, tHome } from "@/lib/content-home";
 import { hubDesc } from "@/lib/legacy/hub-desc.generated";
 import { resolveLang, withLang } from "@/lib/lang-server";
+import { ui, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { LanguageSync } from "@/components/language-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +36,14 @@ const ICONS: Record<string, LucideIcon> = {
   cross: Cross,
 };
 
+const INTRO: Record<Lang, string> = {
+  it: "Tutto quello che vi serve durante il soggiorno: come funziona la casa, dove mangiare e cosa visitare in zona.",
+  en: "Everything you need during your stay: how the house works, where to eat and what to visit nearby.",
+  es: "Todo lo que necesitáis durante la estancia: cómo funciona la casa, dónde comer y qué visitar en la zona.",
+  fr: "Tout ce qu’il vous faut pendant le séjour : le fonctionnement de la maison, où manger et que visiter aux alentours.",
+  de: "Alles, was ihr während des Aufenthalts braucht: wie das Haus funktioniert, wo man isst und was man in der Umgebung besuchen kann.",
+};
+
 export default async function Permanenza({
   searchParams,
 }: {
@@ -45,12 +56,14 @@ export default async function Permanenza({
 
   return (
     <>
+      <Suspense>
+        <LanguageSync />
+      </Suspense>
       <SiteHeader lang={lang} />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
-        <h1 className="font-serif text-3xl text-foreground sm:text-4xl">Soggiorno</h1>
+        <h1 className="font-serif text-3xl text-foreground sm:text-4xl">{ui.nav.permanenza[lang]}</h1>
         <p className="mt-2 max-w-3xl text-[15px] text-muted-foreground sm:text-base">
-          Guida della casa e cosa visitare in zona. Le guide complete restano nelle pagine
-          originali, senza modifiche ai contenuti.
+          {INTRO[lang]}
         </p>
         <div className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-3">
           {tiles.map((tile, i) => {

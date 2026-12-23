@@ -2,6 +2,8 @@ import type { Lang } from "./i18n";
 import kb from "./kb/guide-kb.json";
 import { hasContent, retrieveFrom } from "./marco-retrieval-core.mjs";
 
+export const kbEntries = kb.entries;
+
 type Entry = {
   id: string;
   cat: string;
@@ -21,7 +23,7 @@ export function retrieve(
   lang: Lang,
   topK = 5,
   maxChars = 3500,
-): { id: string; cat: string; text: string; score: number }[] {
+): { id: string; cat: string; text: string; score: number; coverage: number }[] {
   return retrieveFrom(kb.entries as Entry[], query, lang, topK, maxChars);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronRight,
   Coffee,
@@ -8,6 +8,7 @@ import {
   House,
   Info,
   KeyRound,
+  MapPin,
   Recycle,
   ShowerHead,
   Sparkles,
@@ -42,6 +43,7 @@ export type SectionCardData = {
 const ICONS: Record<string, typeof KeyRound> = {
   KeyRound,
   Wifi,
+  MapPin,
   Recycle,
   Thermometer,
   Umbrella,
@@ -94,6 +96,25 @@ export function SectionCards({ cards, lang }: { cards: SectionCardData[]; lang: 
   const [selected, setSelected] = useState<string | null>(null);
   const card = cards.find((c) => c.id === selected) || null;
 
+  // Link diretti a una sezione (chat di Marco, home): /permanenza/manuale#wifi
+  useEffect(() => {
+    const openFromHash = () => {
+      const key = decodeURIComponent(window.location.hash.slice(1));
+      if (key && cards.some((c) => c.id === key)) setSelected(key);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [cards]);
+
+  // Alla chiusura toglie l'ancora, così lo stesso link può riaprire la sezione.
+  const close = () => {
+    setSelected(null);
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  };
+
   return (
     <>
       {/* Mobile: righe compatte impilate */}
@@ -142,7 +163,7 @@ export function SectionCards({ cards, lang }: { cards: SectionCardData[]; lang: 
           );
         })}
       </div>
-      <CardOverlay card={card} lang={lang} onClose={() => setSelected(null)} />
+      <CardOverlay card={card} lang={lang} onClose={close} />
     </>
   );
 }

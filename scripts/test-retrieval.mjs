@@ -26,7 +26,7 @@ const CASES = [
   ["Dove posso fare colazione?", "it", ["colazione"]],
   ["Dove si compra il pane?", "it", ["spesa"]],
   ["C'è una farmacia aperta?", "it", ["farmacie"]],
-  ["Quanto costa il traghetto?", "it", ["trasporti"]],
+  ["Quanto costa il traghetto?", "it", ["trasporti", "costiera-come"]],
   ["Cosa posso visitare a Salerno?", "it", ["luoghi", "luogo-"]],
   ["Dove trovo le spiagge?", "it", ["spiagge"]],
   ["Ho perso le chiavi", "it", ["chiavi"]],

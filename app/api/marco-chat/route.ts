@@ -1,7 +1,11 @@
-﻿import { env } from "cloudflare:workers";
+import { env } from "cloudflare:workers";
 import { isLang, type Lang } from "../../../lib/i18n";
-import { marcoSystemPrompt, MARCO_UI } from "../../../lib/marco-kb";
-import { isContentQuery, retrieve } from "../../../lib/marco-retrieval";
+import { marcoSystemPrompt, MARCO_UI, NO_INFO } from "../../../lib/marco-kb";
+import { isContentQuery, kbEntries, retrieve } from "../../../lib/marco-retrieval";
+import { answer, guideFallback, isThanks, linksFromChunks } from "../../../lib/marco-answer.mjs";
+import { linkFor } from "../../../lib/marco-sections.mjs";
+import { categories, mapsUrlFor as foodMaps } from "../../../lib/legacy/mangiare-data.generated";
+import { placeCategories } from "../../../lib/legacy/luoghi-data.generated";
 import { getCachedReply, storeCachedReply } from "../../../lib/marco-cache";
 
 export const dynamic = "force-dynamic";
@@ -10,20 +14,24 @@ export const dynamic = "force-dynamic";
 // Override con la env MARCO_MODEL (anche lista separata da virgole).
 const DEFAULT_MODELS = [
   "google/gemma-4-31b-it:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
-  "minimax/minimax-m3.1-flash:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "z-ai/glm-5.3:free",
 ];
-const BUDGET_MS = 20000;
-const ATTEMPT_MS = 12000;
+const BUDGET_MS = 14000;
+const ATTEMPT_MS = 8000;
 
 // Fallback su Cloudflare Workers AI (binding `AI`), indipendente dalla quota OpenRouter.
 // I modelli vengono ritirati spesso: si prova la lista e si ricorda il primo che risponde.
 const DEFAULT_AI_MODELS = [
-  "@cf/meta/llama-3.1-8b-instruct-fp8",
-  "@cf/qwen/qwen3-30b-a3b-fp8",
   "@cf/google/gemma-4-26b-a4b-it",
+  "@cf/qwen/qwen3-30b-a3b-fp8",
+  "@cf/meta/llama-3.1-8b-instruct-fp8",
 ];
-const AI_ATTEMPT_MS = 10000;
+
+// Dati della guida per le risposte certe (nessuna AI).
+const GUIDE = { categories, placeCategories, mapsUrl: foodMaps };
+const AI_ATTEMPT_MS = 8000;
 let aiModelOk = "";
 
 // Throttle leggero anti-abuso (per isolate, come il login host).
@@ -54,9 +62,19 @@ function modelList(override?: string): string[] {
   return custom.length ? custom : DEFAULT_MODELS;
 }
 
+/** Toglie il ragionamento dei modelli "thinking" e il markdown, che la chat non mostra. */
+function cleanReply(text: string): string {
+  return text
+    .replace(/<think>[\s\S]*?(<\/think>|$)/gi, "")
+    .replace(/\*\*|__|^#+\s*/gm, "")
+    .replace(/^\s*[*-]\s+/gm, "• ")
+    .trim();
+}
+
 /** Scarta risposte vuote o palesemente rotte (es. rifiuti dei modelli content-safety). */
 function validReply(text: string): boolean {
   const s = text.trim();
+  if (s.includes(NO_INFO)) return true;
   if (s.length < 12) return false;
   if (/user safety|content[- ]safety|\bmoderation\b/i.test(s)) return false;
   return true;
@@ -68,7 +86,7 @@ async function askModel(
   origin: string,
   messages: { role: string; content: string }[],
   budgetLeft: number,
-): Promise<{ ok: true; reply: string } | { ok: false; status: number }> {
+): Promise<{ ok: true; reply: string } | { ok: false; status: number; quota?: boolean }> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), Math.min(budgetLeft, ATTEMPT_MS));
   try {
@@ -91,10 +109,11 @@ async function askModel(
     if (!res.ok) {
       const detail = await res.text().catch(() => "");
       console.error("marco-chat openrouter", res.status, model, detail.slice(0, 200));
-      return { ok: false, status: res.status };
+      // 429 "per-day" = quota dell'account finita; altrimenti è occupato solo quel modello.
+      return { ok: false, status: res.status, quota: res.status === 429 && /per-day|free-models/i.test(detail) };
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const reply = data.choices?.[0]?.message?.content?.trim() || "";
+    const reply = cleanReply(data.choices?.[0]?.message?.content || "");
     if (!validReply(reply)) {
       console.error("marco-chat risposta scartata", model, JSON.stringify(reply.slice(0, 120)));
       return { ok: false, status: 502 };
@@ -120,14 +139,15 @@ async function askWorkersAi(
       messages,
       max_tokens: 400,
       temperature: 0.3,
-    }) as Promise<{ response?: string }>;
+    }) as Promise<{ response?: string; choices?: { message?: { content?: string } }[] }>;
     const out = await Promise.race([
       run,
       new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error(`timeout ${AI_ATTEMPT_MS}ms`)), AI_ATTEMPT_MS),
       ),
     ]);
-    const reply = (out?.response || "").trim();
+    // I modelli recenti rispondono nel formato OpenAI (choices), i vecchi in `response`.
+    const reply = cleanReply(out?.response || out?.choices?.[0]?.message?.content || "");
     if (!validReply(reply)) {
       console.error("marco-chat workers-ai risposta scartata", model, JSON.stringify(reply.slice(0, 120)));
       return null;
@@ -153,6 +173,7 @@ export async function POST(request: Request) {
   }
 
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : "";
+  // Marco risponde sempre nella lingua scelta nel sito: le domande sono capite in tutte e 5.
   const lang: Lang = isLang(body.lang) ? body.lang : "it";
   const history = Array.isArray(body.history)
     ? (body.history as ChatMsg[])
@@ -164,40 +185,51 @@ export async function POST(request: Request) {
   if (!message) {
     return Response.json({ error: MARCO_UI.badRequest[lang] }, { status: 400 });
   }
-  if (throttled(clientIp(request))) {
-    return Response.json({ error: MARCO_UI.busy[lang] }, { status: 429 });
-  }
-  if (!isContentQuery(message)) {
-    return Response.json(
-      { reply: MARCO_UI.greeting[lang] },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+  const thanks = isThanks(message);
+  if (thanks || !isContentQuery(message)) {
+    return Response.json({ reply: (thanks ? MARCO_UI.thanks : MARCO_UI.greeting)[lang], links: [] }, { headers: noStore() });
   }
 
-  // Risposta già in cache: nessuna chiamata al modello.
-  const cached = await getCachedReply(message, lang);
-  if (cached) {
-    return Response.json(
-      { reply: cached },
-      { headers: { "Cache-Control": "no-store", "X-Marco-Cache": "hit" } },
-    );
+  // 1) Risposta certa dalla guida: immediata, senza AI e senza limiti.
+  const sure = answer(message, lang, GUIDE);
+  const isLong = message.split(/\s+/).length > 22;
+  if (sure && (!isLong || sure.ids.length > 1)) {
+    return Response.json({ reply: sure.reply, links: sure.links }, { headers: noStore({ "X-Marco-Source": "guida" }) });
   }
+
+  const whatsapp = linkFor("whatsapp", lang, message);
+  // 3) Se l'AI non è disponibile: risposta certa, brano della guida, oppure WhatsApp.
+  const withoutAi = (reason: string) => {
+    const out = sure || guideFallback(kbEntries, message, lang);
+    const links = out ? out.links.filter((l) => l.kind !== "whatsapp") : [];
+    return Response.json(
+      { reply: out ? out.reply : MARCO_UI.unknown[lang], links: [...links, whatsapp] },
+      { headers: noStore({ "X-Marco-Source": out ? "guida-ricerca" : "whatsapp", "X-Marco-Reason": reason }) },
+    );
+  };
+
+  const chunks = retrieve(message, lang);
+  if (chunks.length === 0 && history.length === 0) return withoutAi("no-context");
+
+  // 2) Domanda libera: AI con i soli brani pertinenti della guida.
+  const fromAi = (reply: string, headers: Record<string, string>) =>
+    reply.includes(NO_INFO)
+      ? withoutAi("ai-no-info")
+      : Response.json(
+          { reply, links: [...linksFromChunks(chunks, lang), whatsapp] },
+          { headers: noStore({ "X-Marco-Source": "ai", ...headers }) },
+        );
+
+  // La cache vale solo per domande a sé stanti: le altre dipendono dalla conversazione.
+  const cacheable = !history.some((m) => m.role === "user");
+  const cached = cacheable ? await getCachedReply(message, lang) : null;
+  if (cached) return fromAi(cached, { "X-Marco-Cache": "hit" });
 
   const e = env as unknown as Record<string, string | undefined>;
   const ai = (env as unknown as { AI?: AiBinding }).AI;
   const apiKey = e.OPENROUTER_API_KEY || "";
-
-  // RAG simulata: solo i brani pertinenti entrano nel prompt.
-  const chunks = retrieve(message, lang);
-  if (chunks.length === 0) {
-    return Response.json(
-      { reply: MARCO_UI.unknown[lang] },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  }
-  if (!apiKey && !ai) {
-    return Response.json({ error: MARCO_UI.offline[lang] }, { status: 503 });
-  }
+  if (!apiKey && !ai) return withoutAi("no-ai");
+  if (throttled(clientIp(request))) return withoutAi("throttled");
 
   const context = chunks.map((c) => `- ${c.text}`).join("\n");
   const messages = [
@@ -207,7 +239,6 @@ export async function POST(request: Request) {
   ];
 
   const origin = new URL(request.url).origin;
-  let sawRateLimit = false;
   const deadline = Date.now() + BUDGET_MS;
 
   if (apiKey) {
@@ -216,39 +247,29 @@ export async function POST(request: Request) {
       if (left < 3000) break;
       const out = await askModel(model, apiKey, origin, messages, left);
       if (out.ok) {
-        await storeCachedReply(message, lang, out.reply, model);
-        return Response.json(
-          { reply: out.reply },
-          { headers: noStore({ "X-Marco-Cache": "miss", "X-Marco-Model": model }) },
-        );
+        if (cacheable && !out.reply.includes(NO_INFO)) await storeCachedReply(message, lang, out.reply, model);
+        return fromAi(out.reply, { "X-Marco-Cache": "miss", "X-Marco-Model": model });
       }
-      // La quota dei modelli :free è per account: inutile provare gli altri.
-      if (out.status === 429) {
-        sawRateLimit = true;
-        break;
-      }
+      if (out.quota) break;
     }
   }
 
   if (ai) {
     const override = (e.MARCO_AI_MODEL || "").trim();
     const candidates = override ? [override] : aiModelOk ? [aiModelOk] : DEFAULT_AI_MODELS;
+    const aiDeadline = Date.now() + BUDGET_MS;
     for (const aiModel of candidates) {
+      if (aiDeadline - Date.now() < 3000) break;
       const reply = await askWorkersAi(ai, aiModel, messages);
       if (reply) {
         aiModelOk = aiModel;
-        await storeCachedReply(message, lang, reply, `workers-ai:${aiModel}`);
-        return Response.json(
-          { reply },
-          { headers: noStore({ "X-Marco-Cache": "miss-ai", "X-Marco-Model": `workers-ai:${aiModel}` }) },
-        );
+        if (cacheable && !reply.includes(NO_INFO)) await storeCachedReply(message, lang, reply, `workers-ai:${aiModel}`);
+        return fromAi(reply, { "X-Marco-Cache": "miss-ai", "X-Marco-Model": `workers-ai:${aiModel}` });
       }
-      if (override) break;
+      // Il modello che funzionava ha smesso: alla prossima domanda si riprova tutta la lista.
+      if (aiModel === aiModelOk) aiModelOk = "";
     }
   }
 
-  return Response.json(
-    { error: sawRateLimit ? MARCO_UI.busy[lang] : MARCO_UI.trouble[lang] },
-    { status: 502 },
-  );
+  return withoutAi("ai-failed");
 }

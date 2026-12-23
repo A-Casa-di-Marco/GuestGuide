@@ -41,17 +41,22 @@ pnpm build      # build produzione (dist/)
 
 Rigenera i testi dopo modifiche ai legacy: `node scripts/build-content.mjs && node scripts/build-legacy-pages.mjs && node scripts/build-experience-data.mjs`.
 
-## Chat di Marco (OpenRouter, solo modelli free)
+## Itinerario
 
-La chat chiama `POST /api/marco-chat`, che inoltra a `https://openrouter.ai/api/v1/chat/completions` con una lista di modelli gratuiti in ordine di preferenza (`google/gemma-4-31b-it:free`, `nvidia/nemotron-3-super-120b-a12b:free`, `minimax/minimax-m3.1-flash:free`): se il primo fallisce, va in timeout o restituisce una risposta non valida, prova il successivo. Override con il secret `MARCO_MODEL` (anche lista separata da virgole).
+Le giornate possibili, con tempi di viaggio, durate e vincoli, sono in `lib/itinerario-days.ts`; le regole in `lib/itinerario-engine.ts`. Testi e foto delle tappe arrivano dalle schede di `public/luoghi.html`. `node scripts/test-itinerario.mjs` prova 6.000 combinazioni (anche in CI).
 
-La knowledge base è generata dai contenuti verificati della guida (`node scripts/build-marco-kb.mjs` → `lib/kb/guide-kb.json`: luoghi, ristoranti, regole, manuale, pagine servizi + `lib/kb/curated.mjs`). Il retriever (`lib/marco-retrieval-core.mjs`) lavora per radici, così domande come "dove si parcheggia?" trovano la pagina Parcheggio. `node scripts/test-retrieval.mjs` verifica ~30 domande in 5 lingue ed è eseguito in CI.
+## Chat di Marco
 
-Le risposte valide sono salvate in D1 (`marco_cache`, TTL 14 giorni, tabella creata dalla migrazione in `drizzle/`): una domanda già vista non consuma quota del modello. Se cambi la base di conoscenza, rigenera il JSON e incrementa `CACHE_VERSION` in `lib/marco-cache.ts`.
+`POST /api/marco-chat` risponde `{ reply, links }`: `links` sono i pulsanti (sezione della guida, Maps, telefono, WhatsApp). In ordine:
 
-Se la quota gratuita di OpenRouter è esaurita (429) la chat non riprova inutilmente gli altri modelli: passa subito al fallback **Cloudflare Workers AI** (binding `AI`, modello `@cf/meta/llama-3.1-8b-instruct`, override con la env `MARCO_AI_MODEL`), che ha un tetto gratuito giornaliero indipendente. Il binding è aggiunto da `scripts/patch-wrangler.mjs`.
+1. **Risposte certe** (`lib/marco-answer.mjs`, nessuna AI): domande frequenti di `lib/kb/faq.mjs`, ristoranti e luoghi della guida. Istantanee e senza limiti.
+2. **AI** solo per le domande libere, con i brani trovati da `lib/marco-retrieval-core.mjs`: modelli gratuiti OpenRouter (override `MARCO_MODEL`), poi Cloudflare Workers AI (override `MARCO_AI_MODEL`, binding aggiunto da `scripts/patch-wrangler.mjs`). Massimo ~10 al minuto per IP; risposte in cache D1 per 14 giorni.
+3. **Brano della guida** se l'AI non risponde, solo se è davvero pertinente.
+4. **WhatsApp** con la domanda già scritta.
 
-Dopo il deploy, verifica la chat in produzione: `node scripts/smoke-marco.mjs` (10 domande reali in 5 lingue, con pausa di 7s per non urtare il throttle; `--fast` per saltarla).
+**Aggiungere una risposta**: nuova voce in `lib/kb/faq.mjs` (vince la prima che corrisponde), una domanda di prova in `scripts/test-marco.mjs`, poi `node scripts/build-marco-kb.mjs`. I pulsanti sono definiti in `lib/marco-sections.mjs`. Se cambiano i contenuti, incrementa `CACHE_VERSION` in `lib/marco-cache.ts`.
+
+Test (anche in CI): `node scripts/test-marco.mjs` e `node scripts/test-retrieval.mjs`. Dopo il deploy: `node scripts/smoke-marco.mjs`, che mostra anche quale fonte ha risposto.
 
 ### 1. Crea la chiave
 
@@ -72,7 +77,7 @@ Crea `.dev.vars` nella root (già ignorato da git):
 OPENROUTER_API_KEY=sk-or-…
 ```
 
-e riavvia `pnpm dev`. Nota Windows: scrivi il file in UTF-8 senza BOM (es. con un editor di testo, non con `echo` in PowerShell che usa UTF-16 e Wrangler lo ignorerebbe). Senza chiave, la chat risponde con un messaggio che invita a contattare l'host su WhatsApp (verificabile subito, senza chiave).
+e riavvia `pnpm dev`. Nota Windows: scrivi il file in UTF-8 senza BOM (es. con un editor di testo, non con `echo` in PowerShell che usa UTF-16 e Wrangler lo ignorerebbe). Senza chiave funzionano comunque le risposte certe; le domande libere ricevono un brano della guida o il pulsante WhatsApp.
 
 ## CI/CD
 

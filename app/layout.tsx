@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { resolveLang } from "@/lib/lang-server";
+import { CIN } from "@/lib/site";
 import { MarcoChat } from "@/components/marco-chat";
 
 export const metadata: Metadata = {
@@ -20,12 +22,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await resolveLang({});
   return (
-    <html lang="it" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body className="antialiased">
         <ThemeProvider>
           {children}
+          <footer className="border-t border-border px-4 pb-24 pt-5 text-center text-xs leading-relaxed text-muted-foreground">
+            A Casa di Marco · Garden Cottage Escape · Salerno
+            <br />
+            CIN {CIN}
+          </footer>
           <MarcoChat />
         </ThemeProvider>
       </body>

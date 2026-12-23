@@ -67,12 +67,13 @@ function rewriteUrls(html, lang) {
   });
 }
 
-const ICONS = { "manual-0": "KeyRound", wifi: "Wifi", rifiuti: "Recycle", clima: "Thermometer", "manual-4": "Umbrella", moka: "Coffee", "manual-6": "CookingPot", "manual-7": "WashingMachine", "manual-8": "ShowerHead", "manual-9": "UtensilsCrossed" };
+const ICONS = { "manual-0": "KeyRound", wifi: "Wifi", dotazioni: "MapPin", rifiuti: "Recycle", clima: "Thermometer", "manual-4": "Umbrella", moka: "Coffee", "manual-6": "CookingPot", "manual-7": "WashingMachine", "manual-8": "ShowerHead", "manual-9": "UtensilsCrossed" };
 const EXCLUDE = new Set(["manual-10"]);
-const IMAGES = { "manual-0": "assets/manuale-chiavi.jpg", clima: "assets/manuale-termostato.jpg", "manual-4": "assets/manuale-ombrellone.png", moka: "assets/manuale-moka.jpg", "manual-7": "assets/manuale-lavatrice-comandi.jpg", "manual-9": "assets/manuale-lavastoviglie-cassetto.jpg" };
+const IMAGES = { "manual-0": "assets/manuale-chiavi.jpg", clima: "assets/manuale-termostato.jpg", "manual-4": "assets/manuale-ombrellone.webp", moka: "assets/manuale-moka.jpg", "manual-7": "assets/manuale-lavatrice-comandi.jpg", "manual-9": "assets/manuale-lavastoviglie-cassetto.jpg" };
 const TAGS = {
   "manual-0": { it: "Chiavi", en: "Keys", es: "Llaves", fr: "Clés", de: "Schlüssel" },
   wifi: { it: "Wi-Fi", en: "Wi-Fi", es: "Wi-Fi", fr: "Wi-Fi", de: "WLAN" },
+  dotazioni: { it: "Dotazioni", en: "Amenities", es: "Equipamiento", fr: "Équipements", de: "Ausstattung" },
   rifiuti: { it: "Differenziata", en: "Waste sorting", es: "Recogida selectiva", fr: "Tri sélectif", de: "Mülltrennung" },
   clima: { it: "Clima", en: "Climate", es: "Clima", fr: "Climat", de: "Klima" },
   "manual-4": { it: "Ombrellone", en: "Umbrella", es: "Sombrilla", fr: "Parasol", de: "Sonnenschirm" },

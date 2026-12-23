@@ -18,6 +18,15 @@ export function parseLang(v: string | null | undefined): Lang {
   return isLang(v) ? v : "it";
 }
 
+/** Prima lingua supportata tra le preferenze del browser; inglese per tutte le altre. */
+export function pickLang(preferred: readonly string[]): Lang {
+  for (const p of preferred) {
+    const code = p.trim().slice(0, 2).toLowerCase();
+    if (isLang(code)) return code;
+  }
+  return preferred.length ? "en" : "it";
+}
+
 /**
  * Testi condivisi verbatim da public/index.html + public/checkin.html.
  * Fonte indicata per ogni chiave. Nessun rewrite: copia esatta IT + traduzioni data-*.

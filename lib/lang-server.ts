@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { parseLang, type Lang } from "./i18n";
+import { cookies, headers } from "next/headers";
+import { isLang, parseLang, pickLang, type Lang } from "./i18n";
 
 export async function resolveLang(
   searchParams: Record<string, string | string[] | undefined>,
@@ -8,7 +8,11 @@ export async function resolveLang(
   if (typeof qp === "string" && qp) return parseLang(qp);
   try {
     const jar = await cookies();
-    return parseLang(jar.get("guestGuideLang")?.value);
+    const saved = jar.get("guestGuideLang")?.value;
+    if (isLang(saved)) return saved;
+    // Prima visita: lingua del telefono (Accept-Language).
+    const accept = (await headers()).get("accept-language") || "";
+    return pickLang(accept.split(",").map((p) => p.split(";")[0].trim()).filter((p) => p && p !== "*"));
   } catch {
     return "it";
   }

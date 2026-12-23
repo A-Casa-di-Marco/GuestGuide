@@ -5,7 +5,7 @@ import type { Lang } from "./i18n";
 // Ogni errore qui è non fatale: la chat deve funzionare anche senza cache.
 
 const TTL_MS = 14 * 24 * 3600 * 1000;
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 
 function db() {
   const d1 = (env as unknown as { DB?: D1Database }).DB;

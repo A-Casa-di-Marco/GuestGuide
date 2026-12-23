@@ -2,12 +2,25 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Send, X } from "lucide-react";
+import { ArrowRight, ExternalLink, MessageCircle, Send, X } from "lucide-react";
 import { MARCO_UI } from "@/lib/marco-kb";
+import { linkFor } from "@/lib/marco-sections.mjs";
 import { isLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-type Msg = { id: string; sender: "user" | "assistant"; content: string };
+type ChatLink = { kind: string; label: string; href: string };
+type Msg = { id: string; sender: "user" | "assistant"; content: string; links?: ChatLink[] };
+
+// La conversazione resta anche quando un pulsante porta a un'altra pagina.
+const STORE_KEY = "marcoChat";
+function loadChat(): Msg[] {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(STORE_KEY) || "[]") as Msg[];
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
 
 function resolveLang(): Lang {
   try {
@@ -44,7 +57,7 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ message }: { message: Msg }) {
+function MessageBubble({ message, onNavigate }: { message: Msg; onNavigate: () => void }) {
   const isUser = message.sender === "user";
   return (
     <motion.div
@@ -65,13 +78,44 @@ function MessageBubble({ message }: { message: Msg }) {
         )}
         <div
           className={cn(
-            "rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+            "min-w-0 whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere]",
             isUser
               ? "rounded-tr-md bg-primary text-primary-foreground"
               : "rounded-tl-md border border-border bg-secondary text-secondary-foreground",
           )}
         >
           {message.content}
+          {message.links?.length ? (
+            <div className="mt-3 flex flex-col gap-2">
+              {message.links.map((l) => {
+                const web = l.href.startsWith("http");
+                return (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    target={web ? "_blank" : undefined}
+                    rel={web ? "noreferrer" : undefined}
+                    onClick={l.kind === "section" ? onNavigate : undefined}
+                    className={cn(
+                      "flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold leading-snug no-underline",
+                      l.kind === "section"
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-card-foreground",
+                    )}
+                  >
+                    {l.label}
+                    {l.kind === "section" ? (
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                    ) : l.kind === "whatsapp" ? (
+                      <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+                    ) : (
+                      <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
     </motion.div>
@@ -79,8 +123,9 @@ function MessageBubble({ message }: { message: Msg }) {
 }
 
 function ChatPanel({ lang, onClose }: { lang: Lang; onClose: () => void }) {
-  const [messages, setMessages] = useState<Msg[]>([
+  const [messages, setMessages] = useState<Msg[]>(() => [
     { id: "greet", sender: "assistant", content: MARCO_UI.greeting[lang] },
+    ...loadChat(),
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,8 +139,16 @@ function ChatPanel({ lang, onClose }: { lang: Lang; onClose: () => void }) {
     scrollDown();
   }, [messages, busy, scrollDown]);
 
-  const send = useCallback(async () => {
-    const text = input.trim();
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(1).slice(-20)));
+    } catch {
+      /* storage non disponibile: ignora */
+    }
+  }, [messages]);
+
+  const send = useCallback(async (preset?: string) => {
+    const text = (preset ?? input).trim();
     if (!text || busy) return;
     const userMsg: Msg = { id: `u-${Date.now()}`, sender: "user", content: text };
     const next = [...messages, userMsg];
@@ -108,21 +161,31 @@ function ChatPanel({ lang, onClose }: { lang: Lang; onClose: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
-          lang,
-          history: next.slice(-7, -1).map((m) => ({ role: m.sender, content: m.content })),
+          // la lingua può essere cambiata a chat aperta
+          lang: resolveLang(),
+          history: next.slice(1).slice(-7, -1).map((m) => ({ role: m.sender, content: m.content })),
         }),
       });
-      const data = (await res.json()) as { reply?: string; error?: string };
+      const data = (await res.json()) as { reply?: string; error?: string; links?: ChatLink[] };
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           sender: "assistant",
           content: data.reply || data.error || MARCO_UI.offline[lang],
+          links: data.reply ? data.links : [linkFor("whatsapp", lang, text)],
         },
       ]);
     } catch {
-      setMessages((prev) => [...prev, { id: `a-${Date.now()}`, sender: "assistant", content: MARCO_UI.offline[lang] }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          sender: "assistant",
+          content: MARCO_UI.offline[lang],
+          links: [linkFor("whatsapp", lang, text)],
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -165,8 +228,22 @@ function ChatPanel({ lang, onClose }: { lang: Lang; onClose: () => void }) {
 
       <div ref={scrollRef} role="log" aria-label="Chat" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.map((m) => (
-          <MessageBubble key={m.id} message={m} />
+          <MessageBubble key={m.id} message={m} onNavigate={onClose} />
         ))}
+        {messages.length === 1 && !busy ? (
+          <div className="flex flex-wrap gap-2 pl-10">
+            {MARCO_UI.suggestions[lang].map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => send(q)}
+                className="min-h-[40px] rounded-full border border-border bg-card px-3.5 py-2 text-left text-[13px] font-medium text-card-foreground transition-colors hover:border-primary"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <AnimatePresence>{busy && <TypingIndicator />}</AnimatePresence>
       </div>
 
@@ -189,7 +266,7 @@ function ChatPanel({ lang, onClose }: { lang: Lang; onClose: () => void }) {
           />
           <button
             type="button"
-            onClick={send}
+            onClick={() => send()}
             disabled={busy || !input.trim()}
             aria-label={MARCO_UI.send[lang]}
             className={cn(

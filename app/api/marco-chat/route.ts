@@ -16,17 +16,17 @@ const DEFAULT_MODELS = [
   "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "z-ai/glm-5.3:free",
 ];
-const BUDGET_MS = 14000;
-const ATTEMPT_MS = 8000;
+const BUDGET_MS = 10000;
+const ATTEMPT_MS = 6000;
 
 // Fallback su Cloudflare Workers AI (binding `AI`), indipendente dalla quota OpenRouter.
 // I modelli vengono ritirati spesso: si prova la lista e si ricorda il primo che risponde.
+// Solo modelli che rispondono subito: quelli "thinking" finiscono i token ragionando.
 const DEFAULT_AI_MODELS = [
-  "@cf/google/gemma-4-26b-a4b-it",
-  "@cf/qwen/qwen3-30b-a3b-fp8",
-  "@cf/meta/llama-3.1-8b-instruct-fp8",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/mistralai/mistral-small-3.1-24b-instruct",
+  "@cf/ibm-granite/granite-4.0-h-micro",
 ];
 
 // Dati della guida per le risposte certe (nessuna AI).
@@ -102,7 +102,8 @@ async function askModel(
       body: JSON.stringify({
         model,
         temperature: 0.3,
-        max_tokens: 400,
+        max_tokens: 500,
+        reasoning: { enabled: false },
         messages,
       }),
     });
@@ -238,6 +239,8 @@ export async function POST(request: Request) {
     { role: "user", content: message },
   ];
 
+  // Esito di ogni tentativo, visibile in X-Marco-Reason per capire i guasti (nessun dato riservato).
+  const tried: string[] = [];
   const origin = new URL(request.url).origin;
   const deadline = Date.now() + BUDGET_MS;
 
@@ -250,6 +253,7 @@ export async function POST(request: Request) {
         if (cacheable && !out.reply.includes(NO_INFO)) await storeCachedReply(message, lang, out.reply, model);
         return fromAi(out.reply, { "X-Marco-Cache": "miss", "X-Marco-Model": model });
       }
+      tried.push(`${model}=${out.quota ? "quota" : out.status}`);
       if (out.quota) break;
     }
   }
@@ -257,7 +261,7 @@ export async function POST(request: Request) {
   if (ai) {
     const override = (e.MARCO_AI_MODEL || "").trim();
     const candidates = override ? [override] : aiModelOk ? [aiModelOk] : DEFAULT_AI_MODELS;
-    const aiDeadline = Date.now() + BUDGET_MS;
+    const aiDeadline = Date.now() + BUDGET_MS + 4000;
     for (const aiModel of candidates) {
       if (aiDeadline - Date.now() < 3000) break;
       const reply = await askWorkersAi(ai, aiModel, messages);
@@ -266,10 +270,11 @@ export async function POST(request: Request) {
         if (cacheable && !reply.includes(NO_INFO)) await storeCachedReply(message, lang, reply, `workers-ai:${aiModel}`);
         return fromAi(reply, { "X-Marco-Cache": "miss-ai", "X-Marco-Model": `workers-ai:${aiModel}` });
       }
+      tried.push(`${aiModel}=ko`);
       // Il modello che funzionava ha smesso: alla prossima domanda si riprova tutta la lista.
       if (aiModel === aiModelOk) aiModelOk = "";
     }
   }
 
-  return withoutAi("ai-failed");
+  return withoutAi(`ai-failed ${tried.join(" ")}`);
 }

@@ -20,7 +20,6 @@ import {
   Wifi,
   Zap,
 } from "lucide-react";
-import { AnimatedFeatureCard } from "@/components/ui/animated-feature-card";
 import {
   Dialog,
   DialogContent,
@@ -59,8 +58,6 @@ const ICONS: Record<string, typeof KeyRound> = {
   Zap,
 };
 
-const COLORS = ["green", "sand", "gold"] as const;
-
 function CardOverlay({
   card,
   lang,
@@ -78,7 +75,7 @@ function CardOverlay({
       <DialogContent className="max-h-[88vh] w-[min(94vw,680px)] overflow-y-auto bg-card text-card-foreground">
         {card ? (
           <>
-            <DialogHeader>
+            <DialogHeader className="pr-6 text-left">
               <DialogTitle className="font-serif text-2xl text-foreground sm:text-3xl">
                 {card.title[lang]}
               </DialogTitle>
@@ -117,52 +114,25 @@ export function SectionCards({ cards, lang }: { cards: SectionCardData[]; lang: 
 
   return (
     <>
-      {/* Mobile: righe compatte impilate */}
-      <div className="mt-4 flex flex-col gap-2 sm:hidden">
+      <ul className="m-0 mt-6 grid list-none overflow-hidden rounded-[14px] border border-border bg-card p-0 sm:grid-cols-2">
         {cards.map((c) => {
           const Icon = ICONS[c.icon] ?? Info;
           return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setSelected(c.id)}
-              aria-haspopup="dialog"
-              className="flex w-full items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-left shadow-sm transition-colors active:bg-secondary/60"
-            >
-              <Icon className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden />
-              <span className="flex-1 text-sm font-semibold leading-snug text-foreground">{c.title[lang]}</span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-            </button>
+            <li key={c.id} className="-mb-px border-b border-border sm:odd:border-r">
+              <button
+                type="button"
+                onClick={() => setSelected(c.id)}
+                aria-haspopup="dialog"
+                className="flex min-h-[64px] w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-secondary active:bg-secondary"
+              >
+                <Icon className="h-6 w-6 shrink-0 text-primary" strokeWidth={1.7} aria-hidden />
+                <span className="flex-1 text-base font-semibold leading-snug text-card-foreground">{c.title[lang]}</span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            </li>
           );
         })}
-      </div>
-
-      {/* Desktop: card animate */}
-      <div className="mt-6 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c, i) => {
-          const Icon = ICONS[c.icon] ?? Info;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setSelected(c.id)}
-              aria-haspopup="dialog"
-              className="block w-full max-w-sm justify-self-center rounded-2xl text-left sm:justify-self-auto"
-            >
-              <AnimatedFeatureCard
-                index={c.index}
-                tag={c.tag[lang]}
-                title={c.title[lang]}
-                imageSrc={null}
-                icon={<Icon className="h-24 w-24 sm:h-28 sm:w-28" aria-hidden />}
-                color={COLORS[i % COLORS.length]}
-                showIndex={false}
-                className="h-[320px] sm:h-[380px]"
-              />
-            </button>
-          );
-        })}
-      </div>
+      </ul>
       <CardOverlay card={card} lang={lang} onClose={close} />
     </>
   );

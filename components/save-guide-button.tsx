@@ -37,11 +37,11 @@ export function SaveGuideButton({ lang }: { lang: Lang }) {
   if (installed) return null;
 
   return (
-    <div className="mb-5">
+    <div className="mt-12">
       <Button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="min-h-[46px] rounded-full bg-primary text-primary-foreground"
+        className="min-h-[46px] rounded-[10px] border border-border bg-card text-card-foreground hover:bg-secondary"
       >
         {ui.saveGuide[lang]}
       </Button>

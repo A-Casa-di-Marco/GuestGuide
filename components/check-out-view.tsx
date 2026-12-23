@@ -1,6 +1,7 @@
 "use client";
 
 import { SiteHeader } from "@/components/site-header";
+import { PageHead } from "@/components/page-head";
 import { CheckoutChecklist } from "@/components/checkout-checklist";
 import { LastDay } from "@/components/last-day";
 import { checkout, linkifyStrong, tCheckin } from "@/lib/content-checkin";
@@ -14,11 +15,11 @@ export function CheckOutView({ lang }: { lang: Lang }) {
     <>
       <SiteHeader lang={lang} />
       <main className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
-        <div className="grid gap-3 border-b border-border pb-6">
-          <p className="m-0 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            <TCheckin k={checkout.eyebrow} lang={lang} />
-          </p>
-          <strong className="font-serif text-5xl font-normal text-foreground sm:text-6xl">10:00</strong>
+        <PageHead section="check-out" title="Check-out" />
+        <div className="mt-6 grid gap-2">
+          <strong className="font-serif text-2xl font-normal text-foreground sm:text-3xl">
+            <TCheckin k={checkout.eyebrow} lang={lang} /> 10:00
+          </strong>
           <p className="m-0 max-w-2xl text-foreground">
             <TCheckin k={checkout.headlineNote} lang={lang} />
           </p>
@@ -37,16 +38,16 @@ export function CheckOutView({ lang }: { lang: Lang }) {
           </figcaption>
         </figure>
 
-        <ul className="mt-6 grid list-none gap-3 p-0">
+        <ul className="mt-6 list-none divide-y divide-border border-y border-border p-0">
           {checkout.bullets.map((k) => (
             <li
               key={k}
-              className="rounded-[12px] bg-secondary px-4 py-3 text-secondary-foreground"
+              className="py-4"
               dangerouslySetInnerHTML={{ __html: tCheckin(k, lang) }}
             />
           ))}
           <li
-            className="rounded-[12px] bg-secondary px-4 py-3 text-secondary-foreground"
+            className="py-4"
             dangerouslySetInnerHTML={{ __html: linkifyStrong(tCheckin(checkout.confirmBullet, lang), WHATSAPP_ASJA) }}
           />
         </ul>

@@ -20,9 +20,19 @@ function imgSrc(src?: string): string {
   return src.startsWith("assets/") ? `/${src}` : src;
 }
 
+/** Foto di copertina di ogni categoria. */
+const COVER: Record<string, string> = {
+  pizza: "a-modo-bio",
+  ristoranti: "pescheria-salerno",
+  gelato: "pantaleone",
+  vino: "compagnia-del-buon-vino",
+  panini: "tagliere-e-calice",
+  mondo: "prunus-sushi-cocktails",
+};
+
 function RestaurantCard({ place, lang }: { place: Restaurant; lang: Lang }) {
   return (
-    <Card className="grid min-w-0 grid-cols-1 overflow-hidden rounded-[14px] sm:grid-cols-[clamp(140px,26%,220px)_minmax(0,1fr)]">
+    <Card className="grid min-w-0 grid-cols-1 gap-0 overflow-hidden py-0 shadow-none rounded-[14px] sm:grid-cols-[clamp(140px,26%,220px)_minmax(0,1fr)]">
       {place.image ? (
         <div className="relative aspect-[16/10] w-full min-w-0 overflow-hidden sm:aspect-auto sm:h-full sm:min-h-[190px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,18 +120,21 @@ export function MangiareIsland({ lang }: { lang: Lang }) {
 
   return (
     <div className="legacy-content">
-      <div className="food-choice-grid">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" hidden={active !== null}>
         {buttons.map((b) => (
           <button
             key={b.key}
             type="button"
             aria-pressed={active === b.key}
-            className={active === b.key ? "food-choice active" : "food-choice"}
+            className="photo-tile aspect-[4/5] sm:aspect-[4/3]"
             onClick={() => choose(b.key)}
           >
-            <span aria-hidden="true">{b.icon}</span>
-            <strong>{b.title[lang]}</strong>
-            <small>{b.desc[lang]}</small>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/assets/${COVER[b.key]}.jpg`} alt="" loading="lazy" />
+            <span className="photo-tile-text">
+              <strong className="text-lg sm:text-xl">{b.title[lang]}</strong>
+              <small>{b.desc[lang]}</small>
+            </span>
           </button>
         ))}
       </div>

@@ -77,73 +77,73 @@ function formatDate(dateString: string, lang: Lang): string {
 
 const REMINDER: Record<Lang, Record<string, string>> = {
   it: {
-    checkinTitle: "🧳 Check-in oggi",
+    checkinTitle: "Check-in oggi",
     checkinText: "Benvenuti! Oggi è il giorno del check-in. Vi consigliamo di leggere le Regole della casa e il Manuale della casa, così sarà tutto più semplice durante il soggiorno.",
-    manual: "🏠 Apri manuale della casa",
-    rules: "📋 Apri regole della casa",
-    checkin: "🧳 Apri istruzioni check-in",
+    manual: "Apri manuale della casa",
+    rules: "Apri regole della casa",
+    checkin: "Apri istruzioni check-in",
     checkinDate: "Data check-in: ",
-    tomorrowTitle: "⏰ Promemoria check-out",
-    todayTitle: "🧳 Check-out oggi",
+    tomorrowTitle: "Promemoria check-out",
+    todayTitle: "Check-out oggi",
     tomorrowText: "Domani è il giorno del check-out. Prima della partenza vi chiediamo gentilmente di aprire la sezione Check-out e completare la checklist.",
     todayText: "Oggi è il giorno del check-out. Prima di lasciare la casa, completate la checklist per controllare di non aver dimenticato nulla.",
-    checkoutButton: "✅ Apri checklist check-out",
+    checkoutButton: "Apri checklist check-out",
     checkoutDate: "Data check-out: ",
   },
   en: {
-    checkinTitle: "🧳 Check-in today",
+    checkinTitle: "Check-in today",
     checkinText: "Welcome! Today is check-in day. We recommend reading the House Rules and the House Manual, so everything will be easier during your stay.",
-    manual: "🏠 Open house manual",
-    rules: "📋 Open house rules",
-    checkin: "🧳 Open check-in instructions",
+    manual: "Open house manual",
+    rules: "Open house rules",
+    checkin: "Open check-in instructions",
     checkinDate: "Check-in date: ",
-    tomorrowTitle: "⏰ Check-out reminder",
-    todayTitle: "🧳 Check-out today",
+    tomorrowTitle: "Check-out reminder",
+    todayTitle: "Check-out today",
     tomorrowText: "Tomorrow is check-out day. Before departure, please open the Check-out section and complete the checklist.",
     todayText: "Today is check-out day. Before leaving the house, please complete the checklist to make sure nothing has been forgotten.",
-    checkoutButton: "✅ Open check-out checklist",
+    checkoutButton: "Open check-out checklist",
     checkoutDate: "Check-out date: ",
   },
   es: {
-    checkinTitle: "🧳 Check-in hoy",
+    checkinTitle: "Check-in hoy",
     checkinText: "¡Bienvenidos! Hoy es el día del check-in. Os recomendamos leer las Reglas de la casa y el Manual de la casa, para que todo sea más sencillo durante la estancia.",
-    manual: "🏠 Abrir manual de la casa",
-    rules: "📋 Abrir reglas de la casa",
-    checkin: "🧳 Abrir instrucciones de check-in",
+    manual: "Abrir manual de la casa",
+    rules: "Abrir reglas de la casa",
+    checkin: "Abrir instrucciones de check-in",
     checkinDate: "Fecha de check-in: ",
-    tomorrowTitle: "⏰ Recordatorio de check-out",
-    todayTitle: "🧳 Check-out hoy",
+    tomorrowTitle: "Recordatorio de check-out",
+    todayTitle: "Check-out hoy",
     tomorrowText: "Mañana es el día del check-out. Antes de salir, abrid la sección Check-out y completad la checklist.",
     todayText: "Hoy es el día del check-out. Antes de dejar la casa, completad la checklist para comprobar que no olvidáis nada.",
-    checkoutButton: "✅ Abrir checklist de check-out",
+    checkoutButton: "Abrir checklist de check-out",
     checkoutDate: "Fecha de check-out: ",
   },
   fr: {
-    checkinTitle: "🧳 Check-in aujourd’hui",
+    checkinTitle: "Check-in aujourd’hui",
     checkinText: "Bienvenue ! Aujourd’hui est le jour du check-in. Nous vous conseillons de lire le règlement de la maison et le manuel de la maison, afin que tout soit plus simple pendant votre séjour.",
-    manual: "🏠 Ouvrir le manuel de la maison",
-    rules: "📋 Ouvrir le règlement de la maison",
-    checkin: "🧳 Ouvrir les instructions check-in",
+    manual: "Ouvrir le manuel de la maison",
+    rules: "Ouvrir le règlement de la maison",
+    checkin: "Ouvrir les instructions check-in",
     checkinDate: "Date de check-in : ",
-    tomorrowTitle: "⏰ Rappel check-out",
-    todayTitle: "🧳 Check-out aujourd’hui",
+    tomorrowTitle: "Rappel check-out",
+    todayTitle: "Check-out aujourd’hui",
     tomorrowText: "Demain est le jour du check-out. Avant le départ, merci d’ouvrir la section Check-out et de compléter la checklist.",
     todayText: "Aujourd’hui est le jour du check-out. Avant de quitter la maison, complétez la checklist pour vérifier que rien n’a été oublié.",
-    checkoutButton: "✅ Ouvrir la checklist check-out",
+    checkoutButton: "Ouvrir la checklist check-out",
     checkoutDate: "Date de check-out : ",
   },
   de: {
-    checkinTitle: "🧳 Heute Check-in",
+    checkinTitle: "Heute Check-in",
     checkinText: "Willkommen! Heute ist der Tag des Check-in. Wir empfehlen euch, die Hausregeln und das Hausbuch zu lesen, damit während des Aufenthalts alles einfacher ist.",
-    manual: "🏠 Hausbuch öffnen",
-    rules: "📋 Hausregeln öffnen",
-    checkin: "🧳 Check-in-Anleitung öffnen",
+    manual: "Hausbuch öffnen",
+    rules: "Hausregeln öffnen",
+    checkin: "Check-in-Anleitung öffnen",
     checkinDate: "Check-in-Datum: ",
-    tomorrowTitle: "⏰ Check-out-Erinnerung",
-    todayTitle: "🧳 Heute Check-out",
+    tomorrowTitle: "Check-out-Erinnerung",
+    todayTitle: "Heute Check-out",
     tomorrowText: "Morgen ist der Tag des Check-out. Bitte öffnet vor der Abreise den Bereich Check-out und füllt die Checkliste aus.",
     todayText: "Heute ist der Tag des Check-out. Füllt vor dem Verlassen des Hauses die Checkliste aus, um sicherzugehen, dass ihr nichts vergessen habt.",
-    checkoutButton: "✅ Check-out-Checkliste öffnen",
+    checkoutButton: "Check-out-Checkliste öffnen",
     checkoutDate: "Check-out-Datum: ",
   },
 };
@@ -218,28 +218,28 @@ export function GuestWelcome({ lang, welcomeTitleKey }: { lang: Lang; welcomeTit
     <>
       <section
         aria-label={tHome(welcomeTitleKey, lang)}
-        className="mt-6 rounded-[22px] border-l-[6px] border-l-primary bg-secondary p-4 text-secondary-foreground"
+        className="mt-8"
       >
         <h2 className="font-serif text-2xl leading-tight sm:text-3xl">
           {name ? `${WELCOME[lang]}${name}` : tHome(welcomeTitleKey, lang)}
         </h2>
-        <p className="m-0 mt-1 max-w-3xl text-sm leading-relaxed">
+        <p className="m-0 mt-2 max-w-2xl text-base text-muted-foreground">
           {name ? WELCOME_SUB[lang] : STANDARD_SUB[lang]}
         </p>
       </section>
 
       {showCheckinBanner ? (
-        <div className="mt-5 rounded-[24px] border border-border border-l-[6px] border-l-primary bg-accent p-4 text-accent-foreground sm:p-5">
+        <div className="mt-5 rounded-[14px] border border-border bg-accent p-4 text-accent-foreground sm:p-5">
           <h2 className="font-serif text-2xl sm:text-3xl">{r.checkinTitle}</h2>
           <p className="mt-2 max-w-3xl text-[15px]">{r.checkinText}</p>
           <div className="mt-3 flex flex-wrap gap-2.5">
-            <a href={withLang("manuale.html", lang)} className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
+            <a href={withLang("manuale.html", lang)} className="inline-flex min-h-[44px] items-center rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
               {r.manual}
             </a>
-            <a href={withLang("regole.html", lang)} className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
+            <a href={withLang("regole.html", lang)} className="inline-flex min-h-[44px] items-center rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
               {r.rules}
             </a>
-            <a href={withLang("/check-in", lang)} className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
+            <a href={withLang("/check-in", lang)} className="inline-flex min-h-[44px] items-center rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
               {r.checkin}
             </a>
           </div>
@@ -251,7 +251,7 @@ export function GuestWelcome({ lang, welcomeTitleKey }: { lang: Lang; welcomeTit
       ) : null}
 
       {showCheckoutBanner ? (
-        <div className="mt-5 rounded-[24px] border border-border border-l-[6px] border-l-primary bg-accent p-4 text-accent-foreground sm:p-5">
+        <div className="mt-5 rounded-[14px] border border-border bg-accent p-4 text-accent-foreground sm:p-5">
           <h2 className="font-serif text-2xl sm:text-3xl">
             {checkoutDays === 0 ? r.todayTitle : r.tomorrowTitle}
           </h2>
@@ -259,7 +259,7 @@ export function GuestWelcome({ lang, welcomeTitleKey }: { lang: Lang; welcomeTit
             {checkoutDays === 0 ? r.todayText : r.tomorrowText}
           </p>
           <div className="mt-3 flex flex-wrap gap-2.5">
-            <a href={withLang("/check-out", lang)} className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
+            <a href={withLang("/check-out", lang)} className="inline-flex min-h-[44px] items-center rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline">
               {r.checkoutButton}
             </a>
           </div>
@@ -271,7 +271,7 @@ export function GuestWelcome({ lang, welcomeTitleKey }: { lang: Lang; welcomeTit
       ) : null}
 
       {showLateOffer ? (
-        <div className="mt-5 rounded-[24px] border border-border border-l-[6px] border-l-primary bg-secondary p-4 text-secondary-foreground sm:p-5">
+        <div className="mt-5 rounded-[14px] border border-border bg-secondary p-4 text-secondary-foreground sm:p-5">
           <h2 className="font-serif text-2xl sm:text-3xl">
             <THome k={lateOffer.title} lang={lang} />
           </h2>
@@ -293,7 +293,7 @@ export function GuestWelcome({ lang, welcomeTitleKey }: { lang: Lang; welcomeTit
               href={WHATSAPP_ASJA}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline"
+              className="inline-flex min-h-[44px] items-center rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground no-underline"
             >
               <THome k={lateOffer.cta} lang={lang} />
             </a>

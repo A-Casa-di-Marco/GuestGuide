@@ -8,6 +8,7 @@ import { ColazioneForm } from "@/components/colazione-form";
 import { LuoghiIsland } from "@/components/luoghi-island";
 import { MangiareIsland } from "@/components/mangiare-island";
 import { ItinerarioIsland } from "@/components/itinerario-island";
+import { PageHead } from "@/components/page-head";
 import { SectionCards } from "@/components/section-cards";
 import { manualeCards } from "@/lib/legacy/manuale-cards.generated";
 import { regoleCards } from "@/lib/legacy/regole-cards.generated";
@@ -104,13 +105,13 @@ export default async function LegacyPage({
       <SiteHeader lang={lang} />
       <main className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
         <BackButton label={BACK[lang]} fallbackHref={withLang("/permanenza", lang)} />
-        <h1 className="font-serif text-3xl text-foreground sm:text-4xl">{mod.title[lang]}</h1>
+        <PageHead section={slug} title={mod.title[lang]} />
         {slug === "manuale" ? (
           <SectionCards cards={manualeCards} lang={lang} />
         ) : slug === "regole" ? (
           <SectionCards cards={regoleCards} lang={lang} />
         ) : (
-          <div className="mt-4">
+          <div className="mt-6">
             <LegacyContent html={mod.html[lang]} lang={lang} />
           </div>
         )}

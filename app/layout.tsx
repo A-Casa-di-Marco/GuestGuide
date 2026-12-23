@@ -29,8 +29,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="antialiased">
         <ThemeProvider>
           {children}
-          <footer className="border-t border-border px-4 pb-24 pt-5 text-center text-xs leading-relaxed text-muted-foreground">
-            A Casa di Marco · Garden Cottage Escape · Salerno
+          <footer className="border-t border-border px-4 pb-44 pt-5 md:pb-24 text-center text-xs leading-relaxed text-muted-foreground">
+            A Casa di Marco, Garden Cottage Escape, Salerno
             <br />
             CIN {CIN}
           </footer>

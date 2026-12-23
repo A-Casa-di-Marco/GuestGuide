@@ -16,7 +16,7 @@ export function BackButton({ label, fallbackHref }: { label: string; fallbackHre
           router.push(fallbackHref);
         }
       }}
-      className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground"
+      className="mb-2 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
       {label}

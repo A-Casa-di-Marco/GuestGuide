@@ -1,40 +1,44 @@
 import { Suspense } from "react";
-import {
-  BookOpen,
-  Bus,
-  ClipboardList,
-  Coffee,
-  Cross,
-  House,
-  Map,
-  Route,
-  ShoppingBasket,
-  SquareParking,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
+import { House } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { guideTiles, tHome } from "@/lib/content-home";
-import { hubDesc } from "@/lib/legacy/hub-desc.generated";
 import { resolveLang, withLang } from "@/lib/lang-server";
 import { ui, type Lang } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { SECTION_ICON } from "@/components/page-head";
 import { LanguageSync } from "@/components/language-sync";
 
 export const dynamic = "force-dynamic";
 
-const ICONS: Record<string, LucideIcon> = {
-  "book-open": BookOpen,
-  "clipboard-list": ClipboardList,
-  utensils: Utensils,
-  map: Map,
-  bus: Bus,
-  basket: ShoppingBasket,
-  coffee: Coffee,
-  parking: SquareParking,
-  route: Route,
-  cross: Cross,
+/** Che cosa si trova in ogni sezione, in due parole. */
+const HINT: Record<string, Record<Lang, string>> = {
+  manuale: { it: "Elettrodomestici, clima, Wi-Fi", en: "Appliances, heating, Wi-Fi", es: "Electrodomésticos, clima, Wi-Fi", fr: "Appareils, clim, Wi-Fi", de: "Geräte, Klima, WLAN" },
+  regole: { it: "Da leggere all’arrivo", en: "Read them on arrival", es: "Para leer al llegar", fr: "À lire en arrivant", de: "Bei der Ankunft lesen" },
+  mangiare: { it: "I locali che consigliamo", en: "Places we recommend", es: "Los sitios que recomendamos", fr: "Nos bonnes adresses", de: "Unsere Empfehlungen" },
+  luoghi: { it: "Costiera, mare, borghi", en: "Coast, sea, villages", es: "Costa, mar, pueblos", fr: "Côte, mer, villages", de: "Küste, Meer, Dörfer" },
+  trasporti: { it: "Bus, treni, navetta", en: "Buses, trains, shuttle", es: "Buses, trenes, traslado", fr: "Bus, trains, navette", de: "Bus, Bahn, Shuttle" },
+  spesa: { it: "Supermercati vicini", en: "Supermarkets nearby", es: "Supermercados cercanos", fr: "Supermarchés proches", de: "Supermärkte in der Nähe" },
+  colazione: { it: "Come funziona", en: "How it works", es: "Cómo funciona", fr: "Comment ça marche", de: "So funktioniert es" },
+  parcheggio: { it: "In giardino e in città", en: "In the garden and in town", es: "En el jardín y en la ciudad", fr: "Au jardin et en ville", de: "Im Garten und in der Stadt" },
+  itinerario: { it: "Giornate su misura", en: "Days planned for you", es: "Días a medida", fr: "Journées sur mesure", de: "Tage nach Maß" },
+  "farmacie-emergenze": { it: "Turni e numeri utili", en: "On duty, useful numbers", es: "Guardias y teléfonos", fr: "Gardes et numéros utiles", de: "Dienste und Nummern" },
 };
+
+/**
+ * Blocchi di colore, uno per sezione. L'ordine e i due blocchi larghi chiudono le righe
+ * sia a 2 colonne (telefono) sia a 4 (computer): se si aggiunge una sezione, ricontrollare.
+ */
+const TILES: { slug: string; tone: "green" | "white" | "gold" | "sage" | "coral"; wide?: boolean }[] = [
+  { slug: "manuale", tone: "green", wide: true },
+  { slug: "regole", tone: "white" },
+  { slug: "colazione", tone: "gold" },
+  { slug: "mangiare", tone: "sage" },
+  { slug: "itinerario", tone: "white" },
+  { slug: "luoghi", tone: "green", wide: true },
+  { slug: "trasporti", tone: "sage" },
+  { slug: "spesa", tone: "gold" },
+  { slug: "parcheggio", tone: "white" },
+  { slug: "farmacie-emergenze", tone: "coral" },
+];
 
 const INTRO: Record<Lang, string> = {
   it: "Tutto quello che vi serve durante il soggiorno: come funziona la casa, dove mangiare e cosa visitare in zona.",
@@ -50,9 +54,7 @@ export default async function Permanenza({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const lang = await resolveLang(await searchParams);
-  const tiles = guideTiles.filter(
-    (tile) => tile.href.startsWith("/permanenza/") || tile.href.endsWith(".html"),
-  );
+  const tileOf = (slug: string) => guideTiles.find((t) => t.href === `/permanenza/${slug}`);
 
   return (
     <>
@@ -65,46 +67,25 @@ export default async function Permanenza({
         <p className="mt-2 max-w-3xl text-[15px] text-muted-foreground sm:text-base">
           {INTRO[lang]}
         </p>
-        <div className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-3">
-          {tiles.map((tile, i) => {
-            const slug = tile.href.split("/").pop() || "";
-            const desc = hubDesc[slug]?.[lang] || tHome(tile.descKey, lang);
-            const Icon = ICONS[tile.icon] ?? House;
-            const dark = i < 2;
+        <nav
+          aria-label={ui.nav.permanenza[lang]}
+          className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4"
+        >
+          {TILES.map(({ slug, tone, wide }) => {
+            const tile = tileOf(slug);
+            if (!tile) return null;
+            const Icon = SECTION_ICON[slug] ?? House;
             return (
-              <a
-                key={tile.href}
-                href={withLang(tile.href, lang)}
-                className={cn(
-                  "group flex min-h-[128px] flex-col items-center justify-center gap-2 rounded-[14px] border p-4 text-center no-underline transition-colors sm:min-h-[150px] sm:gap-2.5 sm:p-6",
-                  dark
-                    ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "border-border bg-card text-card-foreground hover:border-primary hover:bg-secondary",
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "h-6 w-6 shrink-0",
-                    dark ? "text-focus dark:text-primary-foreground" : "text-primary",
-                  )}
-                  strokeWidth={1.7}
-                  aria-hidden
-                />
-                <strong className="text-[15px] font-medium leading-snug sm:text-base">
-                  {tHome(tile.titleKey, lang)}
-                </strong>
-                <small
-                  className={cn(
-                    "text-[12px] leading-snug sm:text-[13px]",
-                    dark ? "text-primary-foreground/85" : "text-muted-foreground",
-                  )}
-                >
-                  {desc}
-                </small>
+              <a key={slug} href={withLang(tile.href, lang)} className={`color-tile color-tile-${tone} ${wide ? "col-span-2" : ""}`}>
+                <Icon className={wide ? "h-13 w-13" : "h-9 w-9 md:h-11 md:w-11"} strokeWidth={1.4} aria-hidden />
+                <span className="min-w-0">
+                  <strong className={wide ? "text-[28px] md:text-4xl" : "text-xl md:text-2xl"}>{tHome(tile.titleKey, lang)}</strong>
+                  <small>{HINT[slug]?.[lang]}</small>
+                </span>
               </a>
             );
           })}
-        </div>
+        </nav>
       </main>
     </>
   );

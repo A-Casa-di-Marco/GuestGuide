@@ -3,28 +3,23 @@ import { hero } from "@/lib/content-home";
 import type { Lang } from "@/lib/i18n";
 import { THome } from "@/components/t-home";
 
+/** Il giardino e, appesa sopra, la targa di ceramica con il nome della casa. */
 export function Hero({ lang }: { lang: Lang }) {
   return (
-    <section aria-label="A Casa di Marco" className="relative overflow-hidden rounded-[20px]">
+    <section aria-label="A Casa di Marco">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={HERO_IMG}
         alt="Giardino di A Casa di Marco"
-        className="h-[320px] w-full object-cover md:h-[420px]"
+        className="block h-[46vh] max-h-[520px] min-h-[300px] w-full object-cover object-[50%_60%] md:object-[50%_38%]"
         fetchPriority="high"
       />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent dark:from-black/70 dark:via-black/45"
-      />
-      <div className="absolute inset-0 flex items-center">
-        <div className="px-6 md:px-10">
-          <h1 className="font-serif text-4xl text-white [text-shadow:0_2px_18px_rgba(0,0,0,0.45)] sm:text-5xl md:text-6xl">
+      <div className="relative z-10 mx-auto -mt-20 max-w-6xl px-4 sm:-mt-24 md:px-6">
+        <div className="targa">
+          <h1 className="m-0 text-[38px] leading-[1.05] text-primary sm:text-6xl">
             <THome k={hero.title} lang={lang} />
           </h1>
-          <p className="mt-2 text-[15px] text-white">
-            <THome k={hero.sub} lang={lang} />
-          </p>
+          <p className="m-0 mt-2 text-sm text-muted-foreground sm:text-base">Garden Cottage Escape, Salerno</p>
         </div>
       </div>
     </section>

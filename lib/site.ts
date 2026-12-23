@@ -11,6 +11,8 @@ export const EMERGENCY_112 = "tel:112";
 /** Codice Identificativo Nazionale della struttura (obbligatorio negli annunci). */
 export const CIN = "IT065116C2KBNNPOHQ";
 
+export const WIFI = { network: "A Casa di Marco - Wifi", password: "ACASADIMARCO!17" } as const;
+
 export const HERO_IMG = "/assets/garden-main.jpg";
 export const ROBIN_IMG = "/assets/pettirosso1.png";
 

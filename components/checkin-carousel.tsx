@@ -164,7 +164,7 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
               {imgButton(slide.image, slide.imageAlt, slide.contain)}
               <div className="p-5 md:p-6">
                 {slide.eyebrow ? (
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  <p className="mb-1 text-sm font-medium text-muted-foreground">
                     {slide.eyebrow}
                   </p>
                 ) : null}

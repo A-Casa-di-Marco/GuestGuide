@@ -20,6 +20,17 @@ function imgSrc(src?: string): string {
 
 const PHOTO: Record<Lang, string> = { it: "Foto:", en: "Photo:", es: "Foto:", fr: "Photo :", de: "Foto:" };
 
+/** Foto di copertina di ogni zona. */
+const COVER: Record<string, string> = {
+  "salerno-provincia": "lungomare-salerno",
+  spiagge: "positano",
+  costiera: "costiera-amalfitana",
+  napoli: "napoli",
+  campania: "pompei",
+  famiglia: "grotte-pertosa",
+  eventi: "luci-artista",
+};
+
 function PlaceCard({ place, lang, isEvents, hideImage }: { place: Place; lang: Lang; isEvents?: boolean; hideImage?: boolean }) {
   const [err, setErr] = useState(false);
 
@@ -31,7 +42,7 @@ function PlaceCard({ place, lang, isEvents, hideImage }: { place: Place; lang: L
   return (
     <Card
       className={cn(
-        "grid min-w-0 grid-cols-1 overflow-hidden rounded-[14px]",
+        "grid min-w-0 grid-cols-1 gap-0 overflow-hidden py-0 shadow-none rounded-[14px]",
         !hideImage && "sm:grid-cols-[clamp(140px,26%,220px)_minmax(0,1fr)]",
       )}
     >
@@ -119,18 +130,21 @@ export function LuoghiIsland({ lang }: { lang: Lang }) {
 
   return (
     <div className="legacy-content">
-      <div className="place-choice-grid" id="place-choice-grid">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" id="place-choice-grid">
         {placeCategories.map((c) => (
           <button
             key={c.id}
             type="button"
             aria-pressed={active === c.id}
-            className={active === c.id ? "place-choice active" : "place-choice"}
+            className="photo-tile aspect-[4/5] sm:aspect-[4/3]"
             onClick={() => choose(c.id)}
           >
-            <span aria-hidden="true">{c.icon}</span>
-            <strong>{c.title[lang]}</strong>
-            <small>{c.short[lang]}</small>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/assets/${COVER[c.id]}.jpg`} alt="" loading="lazy" />
+            <span className="photo-tile-text">
+              <strong className="text-lg sm:text-xl">{c.title[lang]}</strong>
+              <small>{c.short[lang]}</small>
+            </span>
           </button>
         ))}
       </div>

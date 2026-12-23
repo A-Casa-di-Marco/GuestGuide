@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Sun, type LucideIcon } from "lucide-react";
 import { weather } from "@/lib/content-home";
 import type { Lang } from "@/lib/i18n";
 import { THome } from "@/components/t-home";
 
 type Cache = {
   code: number;
-  emoji: string;
   temperature: number;
   minTemp: number;
   maxTemp: number;
@@ -26,6 +26,17 @@ const CONDITION: Record<string, Record<Lang, string>> = {
   rain: { it: "Pioggia", en: "Rain", es: "Lluvia", fr: "Pluie", de: "Regen" },
   storm: { it: "Temporale", en: "Thunderstorm", es: "Tormenta", fr: "Orage", de: "Gewitter" },
   snow: { it: "Neve", en: "Snow", es: "Nieve", fr: "Neige", de: "Schnee" },
+};
+
+const ICONS: Record<string, LucideIcon> = {
+  clear: Sun,
+  partly: CloudSun,
+  cloudy: Cloud,
+  fog: CloudFog,
+  drizzle: CloudDrizzle,
+  rain: CloudRain,
+  storm: CloudLightning,
+  snow: CloudSnow,
 };
 
 const FALLBACK: Record<Lang, string> = {
@@ -56,19 +67,6 @@ function codeKey(code: number): keyof typeof CONDITION {
   return "cloudy";
 }
 
-function emojiFor(code: number, precipitation: number, wind: number): string {
-  if (wind >= 25) return "💨";
-  if ([95, 96, 99].includes(code)) return "⛈️";
-  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code) || precipitation > 0) return "🌧️";
-  if ([51, 53, 55, 56, 57].includes(code)) return "🌦️";
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return "❄️";
-  if ([45, 48].includes(code)) return "🌫️";
-  if (code === 0) return "☀️";
-  if (code === 1 || code === 2) return "🌤️";
-  if (code === 3) return "☁️";
-  return "🌤️";
-}
-
 type WeatherApi = {
   current: {
     temperature_2m: number;
@@ -96,18 +94,20 @@ function detailsText(lang: Lang, min: number, max: number, wind: number, rain: n
 }
 
 export function WeatherBox({ lang }: { lang: Lang }) {
-  const [summary, setSummary] = useState(`🌤️ ${LOADING[lang]}`);
+  const [summary, setSummary] = useState(LOADING[lang]);
   const [temp, setTemp] = useState("--°");
-  const [details, setDetails] = useState("");
+  const [details, setDetails] = useState<string[]>([]);
+  const [icon, setIcon] = useState<keyof typeof ICONS>("partly");
   const [umbrella, setUmbrella] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     const render = (c: Cache) => {
-      setSummary(`${c.emoji} ${CONDITION[codeKey(c.code)][lang]}`);
+      setSummary(CONDITION[codeKey(c.code)][lang]);
+      setIcon(codeKey(c.code));
       setTemp(`${c.temperature}°`);
-      setDetails(detailsText(lang, c.minTemp, c.maxTemp, c.windSpeed, c.rainProbability));
+      setDetails(detailsText(lang, c.minTemp, c.maxTemp, c.windSpeed, c.rainProbability).split(" · "));
       setUmbrella(c.shouldShowUmbrellaAlert);
     };
 
@@ -135,7 +135,6 @@ export function WeatherBox({ lang }: { lang: Lang }) {
         const rain = data.current.precipitation || 0;
         const entry: Cache = {
           code,
-          emoji: emojiFor(code, rain, wind),
           temperature: Math.round(data.current.temperature_2m),
           maxTemp: Math.round(data.daily.temperature_2m_max[0]),
           minTemp: Math.round(data.daily.temperature_2m_min[0]),
@@ -154,7 +153,7 @@ export function WeatherBox({ lang }: { lang: Lang }) {
         render(entry);
       })
       .catch(() => {
-        if (!cancelled && summary.startsWith("🌤️")) setSummary(`🌤️ ${FALLBACK[lang]}`);
+        if (!cancelled) setSummary((s) => (s === LOADING[lang] ? FALLBACK[lang] : s));
       })
       .finally(() => window.clearTimeout(timeout));
 
@@ -162,36 +161,39 @@ export function WeatherBox({ lang }: { lang: Lang }) {
       cancelled = true;
       ctrl.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [lang]);
 
+  const Icon = ICONS[icon];
   return (
-    <div className="mt-6 rounded-[12px] border border-border bg-card p-[18px] text-card-foreground">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <span className="mb-1 block text-[13px] text-muted-foreground">
-              <THome k={weather.label} lang={lang} />
-            </span>
-            <strong className="text-base sm:text-lg">{summary}</strong>
-          </div>
-          <div
-            aria-hidden
-            className="min-w-[72px] rounded-[18px] bg-secondary px-3 py-2 text-center text-2xl font-extrabold text-secondary-foreground"
-          >
-            {temp}
-          </div>
+    <div className="rounded-[14px] border border-border bg-card p-5 text-card-foreground">
+      <div className="flex items-start gap-3">
+        <Icon className="mt-0.5 h-6 w-6 shrink-0 text-primary" strokeWidth={1.7} aria-hidden />
+        <div className="min-w-0 flex-1">
+          <strong className="block font-serif text-xl font-normal leading-tight">{summary}</strong>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            <THome k={weather.label} lang={lang} />
+          </span>
         </div>
-        {details ? <p className="mt-2 text-sm text-muted-foreground">{details}</p> : null}
-        {umbrella ? (
-          <div className="mt-3 rounded-[18px] border-l-[6px] border-l-warning-accent bg-warning p-4">
-            <strong className="mb-1 block text-warning-foreground">
-              <THome k={weather.umbrellaTitle} lang={lang} />
-            </strong>
-            <p className="m-0 text-sm text-foreground sm:text-[15px]">
-              <THome k={weather.umbrellaText} lang={lang} />
-            </p>
-          </div>
-        ) : null}
+        <span className="font-serif text-4xl leading-none">{temp}</span>
+      </div>
+      {details.length ? (
+        <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-x-4 gap-y-1 p-0 text-sm text-muted-foreground">
+          {details.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      ) : null}
+      {umbrella ? (
+        <div className="mt-4 rounded-[10px] bg-warning p-4">
+          <strong className="mb-1 block text-warning-foreground">
+            <THome k={weather.umbrellaTitle} lang={lang} />
+          </strong>
+          <p className="m-0 text-sm text-foreground sm:text-[15px]">
+            <THome k={weather.umbrellaText} lang={lang} />
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

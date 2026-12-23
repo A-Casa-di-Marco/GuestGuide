@@ -357,7 +357,7 @@ export function MarcoChat() {
               setLang(resolveLang());
               setOpen(true);
             }}
-            className="fixed bottom-[96px] right-4 z-[90] max-w-[210px] cursor-pointer rounded-2xl rounded-br-sm border border-border bg-card px-3.5 py-2.5 text-left text-sm font-medium leading-snug text-card-foreground shadow-lg"
+            className="fixed bottom-[156px] right-4 md:bottom-[96px] z-[90] max-w-[210px] cursor-pointer rounded-2xl rounded-br-sm border border-border bg-card px-3.5 py-2.5 text-left text-sm font-medium leading-snug text-card-foreground shadow-lg"
           >
             {MARCO_UI.helpBubble[lang]}
           </motion.button>
@@ -381,7 +381,7 @@ export function MarcoChat() {
               setOpen(true);
             }}
             aria-label={MARCO_UI.openChat[lang]}
-            className="fixed bottom-4 right-4 z-[90] block h-16 w-16 bg-transparent p-0"
+            className="fixed bottom-[80px] right-3 z-[90] md:bottom-4 md:right-4 block h-16 w-16 bg-transparent p-0"
           >
             <motion.span
               className="block h-full w-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]"

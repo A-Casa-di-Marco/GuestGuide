@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Handshake, KeyRound } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { CheckinCarousel, type CheckinSlide } from "@/components/checkin-carousel";
 import { MAPS_URL, PARKING_IMG_BY_LANG, WHATSAPP_ASJA } from "@/lib/site";
@@ -8,6 +9,7 @@ import { checkin, tCheckin } from "@/lib/content-checkin";
 import { ui, type Lang } from "@/lib/i18n";
 import { TCheckin } from "@/components/t-checkin";
 import { SectionCards } from "@/components/section-cards";
+import { PageHead } from "@/components/page-head";
 import { RulesAck } from "@/components/rules-ack";
 import { regoleCards } from "@/lib/legacy/regole-cards.generated";
 import { cn } from "@/lib/utils";
@@ -174,24 +176,24 @@ export function CheckInView({ lang }: { lang: Lang }) {
     <>
       <SiteHeader lang={lang} />
       <main className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
-        <h1 className="text-center font-serif text-3xl text-foreground sm:text-4xl">Check-in</h1>
+        <PageHead section="check-in" title="Check-in" />
 
-        <div className="mt-4 flex justify-center">
+        <div className="mt-6 flex">
           <a
             href={MAPS_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-[48px] w-full max-w-md items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-[15px] font-semibold text-primary-foreground no-underline"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] sm:w-auto bg-primary px-5 py-3 text-[15px] font-semibold text-primary-foreground no-underline"
           >
             <TCheckin k={checkin.mapsCta} lang={lang} />
           </a>
         </div>
 
-        <div className="mx-auto mt-4 grid max-w-2xl gap-3 sm:grid-cols-2">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {(
             [
-              { id: "presenza", icon: "🤝", title: checkin.choiceInTitle, desc: checkin.choiceInDesc },
-              { id: "self", icon: "🔑", title: checkin.choiceSelfTitle, desc: checkin.choiceSelfDesc },
+              { id: "presenza", icon: Handshake, title: checkin.choiceInTitle, desc: checkin.choiceInDesc },
+              { id: "self", icon: KeyRound, title: checkin.choiceSelfTitle, desc: checkin.choiceSelfDesc },
             ] as const
           ).map((c) => (
             <button
@@ -200,16 +202,14 @@ export function CheckInView({ lang }: { lang: Lang }) {
               onClick={() => setMode(c.id)}
               aria-pressed={mode === c.id}
               className={cn(
-                "rounded-[12px] border p-5 text-center sm:text-left",
+                "rounded-[14px] border p-5 text-left",
                 mode === c.id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-card-foreground",
               )}
             >
-              <span aria-hidden className="block text-2xl">
-                {c.icon}
-              </span>
-              <strong className="mt-1 block">
+              <c.icon className="h-7 w-7" strokeWidth={1.6} aria-hidden />
+              <strong className="mt-3 block font-serif text-xl font-normal leading-tight">
                 <TCheckin k={c.title} lang={lang} />
               </strong>
               <span className="block text-sm opacity-85">
@@ -219,12 +219,12 @@ export function CheckInView({ lang }: { lang: Lang }) {
           ))}
         </div>
 
-        <div className="mt-4 flex justify-center">
+        <div className="mt-6 flex">
           <a
             href={WHATSAPP_ASJA}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-[48px] w-full max-w-md items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-center text-[15px] font-semibold text-primary-foreground no-underline"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] sm:w-auto border border-border bg-card px-5 py-3 text-center text-[15px] font-semibold text-card-foreground no-underline"
           >
             <TCheckin k={checkin.helpCta} lang={lang} />
           </a>

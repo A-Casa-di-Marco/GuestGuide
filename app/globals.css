@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Young Serif";
+  src: url("/assets/fonts/young-serif-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src: url("/assets/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -80,13 +93,14 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-focus: var(--focus);
   --color-whatsapp: #25d366;
-  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+  --font-serif: "Young Serif", Georgia, serif;
 }
 
 @layer base {
   * {
     box-sizing: border-box;
+    border-color: var(--border);
   }
 
   body {
@@ -105,7 +119,8 @@
     font-family: var(--font-serif);
     font-weight: 400;
     line-height: 1.2;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   a {
@@ -129,6 +144,19 @@
   }
 }
 
+/* Targa con il nome della casa */
+.targa{position:relative;width:fit-content;max-width:100%;padding:26px 30px 24px;border-radius:14px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.targa::before{content:"";position:absolute;inset:8px;border:2px solid var(--primary);outline:1px solid var(--focus);outline-offset:-6px;border-radius:8px;pointer-events:none}
+
+/* Foto con titolo sopra */
+.photo-tile{position:relative;display:block;overflow:hidden;border-radius:14px;color:#fff;text-align:left;text-decoration:none;border:0;padding:0;cursor:pointer;background:var(--secondary)}
+.photo-tile img,.legacy-content .photo-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .5s ease}
+.photo-tile:hover img{transform:scale(1.04)}
+.photo-tile-text{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:56px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.55) 55%,transparent)}
+.photo-tile-text strong{font-family:var(--font-serif);font-weight:400;line-height:1.15}
+.photo-tile-text small{font-size:14px;line-height:1.35}
+.photo-tile[aria-pressed="true"]{outline:4px solid var(--focus);outline-offset:2px}
+
 /* Pannello gestione host: invariato, namespaced per non confliggere col sito pubblico */
 .manager{max-width:920px;margin:auto;padding:28px 24px 70px}
 .manager header{display:flex;justify-content:space-between;gap:20px;font-size:14px;margin-bottom:45px}
@@ -149,3 +177,18 @@
 @keyframes robin-wingbeat{0%{background-position:0% 0%}12.5%{background-position:33.333333% 0%}25%{background-position:66.666667% 0%}37.5%{background-position:100% 0%}50%{background-position:0% 100%}62.5%{background-position:33.333333% 100%}75%{background-position:66.666667% 100%}87.5%,100%{background-position:100% 100%}}
 @keyframes robin-flight-bob{0%,100%{transform:translateY(-1px) rotate(-1deg)}50%{transform:translateY(2px) rotate(1deg)}}
 @keyframes robin-ground-peck{0%,27%{background-position:100% 0%}28%,36%{background-position:0% 100%}37%,47%{background-position:33.333333% 100%}48%,54%{background-position:66.666667% 100%}55%,59%{background-position:0% 100%}60%,68%{background-position:33.333333% 100%}69%,77%{background-position:66.666667% 100%}78%,100%{background-position:100% 100%}}
+
+/* Blocchi di colore del Soggiorno: tinte piene della palette, icona grande, niente foto. */
+.color-tile{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:150px;padding:16px;border-radius:18px;text-decoration:none;overflow-wrap:break-word}
+.color-tile svg{flex:none;transition:transform .25s ease}
+.color-tile:hover svg,.color-tile:active svg{transform:scale(1.12);transform-origin:0 0}
+.color-tile strong{display:block;font-family:var(--font-serif);font-weight:400;line-height:1.15;hyphens:auto}
+.color-tile small{display:block;margin-top:4px;font-size:14px;line-height:1.3}
+.color-tile-green{background:var(--primary);color:var(--primary-foreground)}
+.color-tile-white{background:var(--card);color:var(--card-foreground)}
+.color-tile-sage{background:color-mix(in srgb,var(--primary) 20%,var(--background));color:var(--foreground)}
+.color-tile-gold{background:var(--focus);color:var(--foreground)}
+.dark .color-tile-gold{color:var(--primary-foreground)}
+.color-tile-coral{background:var(--warning);color:var(--warning-foreground)}
+@media (min-width:768px){.color-tile{min-height:210px;padding:22px}.color-tile small{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.color-tile svg{transition:none}}

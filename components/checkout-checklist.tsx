@@ -101,7 +101,7 @@ export function CheckoutChecklist({ lang }: { lang: Lang }) {
         {checkout.items.map((key, i) => (
           <label
             key={key}
-            className="flex min-h-[86px] cursor-pointer items-center gap-3 rounded-[12px] border border-border bg-card p-[18px] text-card-foreground md:min-h-[72px]"
+            className="flex min-h-[60px] cursor-pointer items-center gap-3 rounded-[12px] border border-border bg-card px-4 py-3 text-card-foreground "
           >
             <input
               type="checkbox"
@@ -109,9 +109,6 @@ export function CheckoutChecklist({ lang }: { lang: Lang }) {
               onChange={() => toggle(i)}
               className="h-[22px] w-[22px] shrink-0 accent-primary"
             />
-            <span aria-hidden className="text-xs text-muted-foreground">
-              {i + 1}
-            </span>
             <span className="text-[15px] leading-snug">{tCheckin(key, lang)}</span>
           </label>
         ))}

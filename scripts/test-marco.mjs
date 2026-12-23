@@ -41,7 +41,7 @@ const CASES = {
     ["Cosa possiamo visitare?", "luoghi-salerno-provincia"], ["quali spiagge consigliate?", "luoghi-spiagge"], ["cosa fare se piove?", "luoghi-famiglia"], ["cosa fare con i bambini?", "luoghi-famiglia"], ["cosa vedere a Napoli?", "luoghi-napoli"], ["cosa vedere in costiera amalfitana", "luoghi-costiera"], ["ci sono eventi?", "luoghi-eventi"], ["quando ci sono le luci d'artista?", "luci-artista"],
     ["parlami del castello di arechi", "nome-castello-di-arechi"], ["come arrivo a Pompei?", "nome-scavi-di-pompei"], ["com'è Casa Ragùsa?", "nome-casa-ragusa"], ["Ercolano vale la pena?", "nome-scavi-di-ercolano"], ["ci fai un itinerario di 3 giorni?", "itinerario"],
     ["qual è il CIN?", "cin"], ["come vi contatto?", "contatti"], ["chi è Marco?", "identita"], ["dove lascio una recensione?", "recensione"],
-    ["c'è la piscina?", null], ["avete un seggiolone?", null], ["ristoranti senza glutine?", null], ["c'è netflix?", null],
+    ["c'è la piscina?", null], ["avete un seggiolone?", "bambini"], ["Avete un seggiolone per la bambina?", "bambini"], ["c'è una culla per bambini?", "bambini"], ["avete posate per bambini?", "bambini"], ["avete un passeggino?", null], ["cosa fare con i bambini?", "luoghi-famiglia"], ["ristoranti senza glutine?", "senza-glutine"], ["c'è netflix?", "tv-netflix"], ["come funziona la tv?", "tv-netflix"], ["Che cosa ci consigliate per una serata romantica?", "serata-romantica"],
   ],
   en: [
     ["What's the wifi password?", "wifi"], ["Where is the hair dryer?", "phon"], ["do you have an iron?", "ferro-da-stiro"], ["Can we drink the tap water?", "acqua-potabile"], ["How does the washing machine work?", "lavatrice"], ["how do I use the dishwasher", "lavastoviglie"],
@@ -51,7 +51,7 @@ const CASES = {
     ["Can you pick us up from the airport?", "navetta"], ["how do we get there from Naples airport?", "aeroporto-napoli"], ["is there a bus from Salerno airport?", "aeroporto-salerno"], ["how do we arrive without a car?", "stazione"], ["can I get a taxi", "taxi"], ["how do I get to the city centre?", "bus"], ["ferry to Amalfi", "costiera-come"], ["what is the address?", "posizione-maps"], ["how do we get to the house?", "posizione-maps"],
     ["Where can I park?", "parcheggio"], ["Can I smoke inside?", "fumo"], ["are dogs allowed?", "animali"], ["the shower is broken", "guasti"], ["there is no hot water", "guasti"], ["where is breakfast?", "colazione"], ["is there a supermarket nearby?", "spesa"], ["where is the first aid kit?", "cassetta-pronto-soccorso"], ["where is the fire extinguisher?", "estintore"], ["is there a smoke detector?", "estintore"], ["we need a doctor", "ospedale"], ["pharmacy", "farmacie"],
     ["Where can we eat pizza?", "mangiare-pizza"], ["best seafood restaurant", "mangiare-ristoranti"], ["where can we have dinner?", "mangiare-ristoranti"], ["what can we do with kids?", "luoghi-famiglia"], ["what to do when it rains", "luoghi-famiglia"], ["which beach is best?", "luoghi-spiagge"], ["things to do in Salerno", "luoghi-salerno-provincia"], ["tell me about Pompeii", "nome-scavi-di-pompei"],
-    ["is there a swimming pool?", null], ["do you have a high chair?", null], ["vegan restaurants?", null],
+    ["is there a swimming pool?", null], ["do you have a high chair?", "bambini"], ["is there a cot for kids?", "bambini"], ["gluten free restaurants?", "senza-glutine"], ["is there Netflix?", "tv-netflix"], ["romantic dinner ideas?", "serata-romantica"], ["vegan restaurants?", null],
   ],
   es: [
     ["¿Cuál es la contraseña del wifi?", "wifi"], ["¿Dónde está el secador de pelo?", "phon"], ["¿Se puede beber el agua del grifo?", "acqua-potabile"], ["¿Cómo funciona la lavadora?", "lavatrice"], ["¿Cómo enciendo el aire acondicionado?", "clima-condizionatore"], ["¿Cómo enciendo la calefacción?", "clima-termostato"], ["¿Dónde tiro la basura?", "rifiuti"], ["¿Dónde recojo las llaves?", "self-keybox"],
@@ -126,7 +126,7 @@ for (const [q, want] of [["grazie mille", true], ["ok thanks!", true], ["grazie,
 
 // Rete di sicurezza: non deve proporre brani a caso.
 const kb = JSON.parse(readFileSync("lib/kb/guide-kb.json", "utf8")).entries;
-for (const q of ["c'è la piscina?", "avete un seggiolone?", "is there a swimming pool?", "Gibt es einen Pool?", "ristoranti senza glutine?", "do you have vegan restaurants?"]) {
+for (const q of ["c'è la piscina?", "avete un passeggino?", "is there a swimming pool?", "Gibt es einen Pool?", "do you have vegan restaurants?"]) {
   const f = guideFallback(kb, q, detectLang(q, "it"));
   if (f) fail(`ricerca "${norm(q)}" -> ${f.reply.slice(0, 80)}`);
 }

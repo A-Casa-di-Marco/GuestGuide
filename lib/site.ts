@@ -1,4 +1,5 @@
 export const MAPS_URL = "https://maps.app.goo.gl/tL37r51JpKZJc6j87";
+export const KEYBOX_CODE = "1705";
 export const WHATSAPP_ASJA = "https://wa.me/393923064010";
 export const WHATSAPP_AMBRA = "https://wa.me/393397009276";
 export const TEL_ASJA = "tel:+393923064010";

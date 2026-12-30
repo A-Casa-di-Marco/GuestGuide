@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Handshake, KeyRound } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { CheckinCarousel, type CheckinSlide } from "@/components/checkin-carousel";
-import { MAPS_URL, PARKING_IMG_BY_LANG, WHATSAPP_ASJA } from "@/lib/site";
+import { KEYBOX_CODE, MAPS_URL, PARKING_IMG_BY_LANG, WHATSAPP_ASJA } from "@/lib/site";
 import { checkin, tCheckin } from "@/lib/content-checkin";
 import { ui, type Lang } from "@/lib/i18n";
 import { TCheckin } from "@/components/t-checkin";
 import { PageHead } from "@/components/page-head";
-import { RulesReader } from "@/components/rules-reader";
+import { RulesReader, waAckHref } from "@/components/rules-reader";
 import { cn } from "@/lib/utils";
 import "@/app/permanenza/legacy-compat.css";
 
@@ -157,8 +157,15 @@ export function CheckInView({ lang }: { lang: Lang }) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   const accept = () => {
+    // Salvata subito: aprendo WhatsApp il telefono può sospendere o ricaricare la pagina.
     saveAccepted();
-    setAccepted(true);
+    // Il cambio di scheda aspetta il clic, così il link a WhatsApp fa in tempo ad aprirsi.
+    window.setTimeout(() => setAccepted(true), 0);
+  };
+  const choose = (id: "presenza" | "self") => {
+    setMode(id);
+    // Con l'ancora, se la pagina si ricarica si riapre nello stesso punto.
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${id}`);
   };
   const slides = mode === "presenza" ? presenzaCard(lang) : mode === "self" ? selfSlides(lang, accepted, accept) : [];
 
@@ -171,7 +178,12 @@ export function CheckInView({ lang }: { lang: Lang }) {
     };
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
-    return () => window.removeEventListener("hashchange", openFromHash);
+    // Al ritorno da WhatsApp la pagina può essere ripresa dalla memoria del browser.
+    window.addEventListener("pageshow", openFromHash);
+    return () => {
+      window.removeEventListener("hashchange", openFromHash);
+      window.removeEventListener("pageshow", openFromHash);
+    };
   }, []);
 
   useEffect(() => {
@@ -214,7 +226,7 @@ export function CheckInView({ lang }: { lang: Lang }) {
             <button
               key={c.id}
               type="button"
-              onClick={() => setMode(c.id)}
+              onClick={() => choose(c.id)}
               aria-pressed={mode === c.id}
               className={cn(
                 "rounded-[14px] border p-5 text-left",
@@ -273,6 +285,20 @@ export function CheckInView({ lang }: { lang: Lang }) {
           ) : null}
           {mode === "self" ? (
             <div className="mt-6">
+              {accepted ? (
+                <div className="mb-4 rounded-[14px] bg-primary p-5 text-primary-foreground">
+                  <p className="m-0 text-[15px]">{ui.rulesCode[lang]}</p>
+                  <p className="m-0 text-4xl font-bold leading-tight tracking-widest">{KEYBOX_CODE}</p>
+                  <p className="m-0 mt-3 text-[15px]">{ui.rulesResendHint[lang]}</p>
+                  {/* Stessa finestra: funziona anche dove le nuove schede sono bloccate. */}
+                  <a
+                    href={waAckHref(lang)}
+                    className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-card px-5 py-3 text-[15px] font-semibold text-card-foreground no-underline sm:w-auto sm:max-w-sm"
+                  >
+                    {ui.rulesResend[lang]}
+                  </a>
+                </div>
+              ) : null}
               <CheckinCarousel
                 key={accepted ? "passi" : "regole"}
                 initialSlide={accepted ? 1 : 0}

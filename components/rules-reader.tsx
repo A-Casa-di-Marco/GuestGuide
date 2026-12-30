@@ -11,6 +11,11 @@ const KEY_ICONS = [Clock, Users, Moon, CigaretteOff, Recycle, Lightbulb];
 const PRIMARY =
   "flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-5 py-3 text-base font-semibold text-primary-foreground";
 
+/** Messaggio WhatsApp di accettazione, già scritto. */
+export function waAckHref(lang: Lang): string {
+  return `${WHATSAPP_ASJA}?text=${encodeURIComponent(ui.waAckMessage[lang])}`;
+}
+
 /**
  * Le regole si leggono aperte, un gruppo alla volta: il pulsante per andare avanti
  * sta sotto il testo. Alla fine il riepilogo e l'accettazione, che manda la conferma
@@ -88,11 +93,10 @@ export function RulesReader({ lang, accepted, onAccept }: { lang: Lang; accepted
           </ul>
           <p className="m-0 mt-4 text-[15px] leading-relaxed text-card-foreground">{ui.rulesAcceptHint[lang]}</p>
           <a
-            href={`${WHATSAPP_ASJA}?text=${encodeURIComponent(ui.waAckMessage[lang])}`}
+            href={waAckHref(lang)}
             target="_blank"
             rel="noreferrer"
-            // dopo il clic, così il link a WhatsApp fa in tempo ad aprirsi
-            onClick={() => window.setTimeout(onAccept, 0)}
+            onClick={onAccept}
             className={`mt-4 no-underline ${PRIMARY}`}
           >
             <Check className="h-5 w-5" aria-hidden />

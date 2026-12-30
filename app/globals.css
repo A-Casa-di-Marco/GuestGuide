@@ -145,6 +145,8 @@
 }
 
 /* Targa con il nome della casa */
+.garden-track{scrollbar-width:none}
+.garden-track::-webkit-scrollbar{display:none}
 .targa{position:relative;width:fit-content;max-width:100%;padding:26px 30px 24px;border-radius:14px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .targa::before{content:"";position:absolute;inset:8px;border:2px solid var(--primary);outline:1px solid var(--focus);outline-offset:-6px;border-radius:8px;pointer-events:none}
 

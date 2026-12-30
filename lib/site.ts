@@ -13,7 +13,6 @@ export const CIN = "IT065116C2KBNNPOHQ";
 
 export const WIFI = { network: "A Casa di Marco - Wifi", password: "ACASADIMARCO!17" } as const;
 
-export const HERO_IMG = "/assets/garden-main.jpg";
 export const ROBIN_IMG = "/assets/pettirosso1.png";
 
 export const PARKING_IMG_BY_LANG: Record<string, string> = {

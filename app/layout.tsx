@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { resolveLang } from "@/lib/lang-server";
 import { CIN } from "@/lib/site";
+import { Logo } from "@/components/logo";
 import { MarcoChat } from "@/components/marco-chat";
 
 export const metadata: Metadata = {
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: "/assets/icon-192.png",
-    shortcut: "/assets/icon-192.png",
-    apple: "/assets/icon-192.png",
+    icon: "/assets/logo-icon-192.png",
+    shortcut: "/assets/logo-icon-192.png",
+    apple: "/assets/logo-icon-192.png",
   },
 };
 
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ThemeProvider>
           {children}
           <footer className="border-t border-border px-4 pb-44 pt-5 md:pb-24 text-center text-xs leading-relaxed text-muted-foreground">
+            <Logo className="mx-auto mb-3 w-[150px]" />
             A Casa di Marco, Garden Cottage Escape, Salerno
             <br />
             CIN {CIN}

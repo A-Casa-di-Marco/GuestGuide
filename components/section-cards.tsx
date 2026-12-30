@@ -8,6 +8,7 @@ import {
   House,
   Info,
   KeyRound,
+  Lightbulb,
   MapPin,
   Recycle,
   ShowerHead,
@@ -56,6 +57,7 @@ const ICONS: Record<string, typeof KeyRound> = {
   Sparkles,
   House,
   Zap,
+  Lightbulb,
 };
 
 function CardOverlay({

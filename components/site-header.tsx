@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Logo } from "@/components/logo";
 import { BottomNav } from "@/components/bottom-nav";
 import { LANGS, LANG_LABEL, ui, type Lang } from "@/lib/i18n";
 import { NAV_ROUTES, TEL_ASJA, TEL_AMBRA, WHATSAPP_ASJA, WHATSAPP_AMBRA, EMAIL_HREF, EMERGENCY_118, EMERGENCY_112 } from "@/lib/site";
@@ -49,21 +50,13 @@ export function SiteHeader({ lang }: Props) {
     <>
     <BottomNav tabs={tabs} active={activeId} label={ui.brand[lang]} />
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 md:flex-nowrap md:gap-4 md:px-6">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 md:gap-4 md:px-6">
         <Link
           href={withLang("/", lang)}
           className="mr-auto flex min-w-0 items-center gap-1.5 text-sm text-foreground no-underline sm:gap-2"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/icon-192.png"
-            alt=""
-            aria-hidden="true"
-            width={28}
-            height={28}
-            className="h-6 w-6 shrink-0 rounded-full object-cover sm:h-7 sm:w-7"
-          />
-          <span className="truncate font-serif text-lg">A Casa di Marco</span>
+          <Logo mark className="w-9 shrink-0 sm:w-14" />
+          <span className="truncate font-serif text-base sm:text-lg">A Casa di Marco</span>
         </Link>
 
         <nav aria-label={ui.brand[lang]} className="hidden md:order-2 md:block">

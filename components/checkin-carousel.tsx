@@ -15,8 +15,8 @@ export type CheckinSlide = {
   id: string;
   eyebrow?: string;
   title: string;
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
   contain?: boolean;
   belowImages?: { src: string; alt: string; contain?: boolean }[];
   bullets: string[];
@@ -38,6 +38,8 @@ type Props = {
   prevLabel: string;
   nextLabel: string;
   lang: Lang;
+  /** Card da cui partire. */
+  initialSlide?: number;
 };
 
 /**
@@ -45,9 +47,9 @@ type Props = {
  * Solo la card attiva è visibile; frecce laterali in rilievo (nascoste agli estremi).
  * Le immagini si aprono nel visualizzatore a tutto schermo.
  */
-export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextLabel, lang }: Props) {
+export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextLabel, lang, initialSlide = 0 }: Props) {
   const [swiper, setSwiper] = useState<SwiperType | null>(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialSlide);
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
   const [arrowTop, setArrowTop] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -62,7 +64,10 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
       const root = rootRef.current;
       if (!root) return;
       const img = root.querySelector(".swiper-slide-active img") as HTMLElement | null;
-      if (!img) return;
+      if (!img) {
+        setArrowTop(null);
+        return;
+      }
       const rootBox = root.getBoundingClientRect();
       const imgBox = img.getBoundingClientRect();
       setArrowTop(imgBox.top - rootBox.top + imgBox.height / 2);
@@ -124,7 +129,7 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
           style={arrowTop !== null ? { top: arrowTop } : undefined}
           className={cn(
             "absolute -left-2 z-10 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-card-foreground shadow-lg sm:-left-5",
-            arrowTop === null && "top-[38%]",
+            arrowTop === null && "top-[52px]",
           )}
         >
           <ChevronLeftIcon className="h-6 w-6" aria-hidden />
@@ -138,7 +143,7 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
           style={arrowTop !== null ? { top: arrowTop } : undefined}
           className={cn(
             "absolute -right-2 z-10 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-card-foreground shadow-lg sm:-right-5",
-            arrowTop === null && "top-[38%]",
+            arrowTop === null && "top-[52px]",
           )}
         >
           <ChevronRightIcon className="h-6 w-6" aria-hidden />
@@ -153,6 +158,7 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
         slidesPerView={1}
         spaceBetween={0}
         loop={false}
+        initialSlide={initialSlide}
         keyboard={{ enabled: true }}
         pagination={single ? false : { clickable: true }}
         modules={[Pagination, Keyboard, A11y]}
@@ -161,7 +167,7 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
         {slides.map((slide) => (
           <SwiperSlide key={slide.id}>
             <article className="overflow-hidden rounded-[14px] border border-border bg-card text-card-foreground">
-              {imgButton(slide.image, slide.imageAlt, slide.contain)}
+              {slide.image ? imgButton(slide.image, slide.imageAlt ?? slide.title, slide.contain) : null}
               <div className="p-5 md:p-6">
                 {slide.eyebrow ? (
                   <p className="mb-1 text-sm font-medium text-muted-foreground">
@@ -169,15 +175,17 @@ export function CheckinCarousel({ slides, className, ariaLabel, prevLabel, nextL
                   </p>
                 ) : null}
                 <h3 className="font-serif text-xl text-card-foreground sm:text-2xl">{slide.title}</h3>
-                <ul className="mt-3 grid list-none gap-2 p-0">
-                  {slide.bullets.map((b, i) => (
-                    <li
-                      key={i}
-                      className="rounded-xl bg-secondary px-4 py-3 text-[15px] leading-relaxed text-secondary-foreground"
-                      dangerouslySetInnerHTML={{ __html: b }}
-                    />
-                  ))}
-                </ul>
+                {slide.bullets.length ? (
+                  <ul className="mt-3 grid list-none gap-2 p-0">
+                    {slide.bullets.map((b, i) => (
+                      <li
+                        key={i}
+                        className="rounded-xl bg-secondary px-4 py-3 text-[15px] leading-relaxed text-secondary-foreground"
+                        dangerouslySetInnerHTML={{ __html: b }}
+                      />
+                    ))}
+                  </ul>
+                ) : null}
                 {slide.content ? <div className="mt-4">{slide.content}</div> : null}
                 {slide.sections?.map((sec) => (
                   <div key={sec.title} className="mt-4">

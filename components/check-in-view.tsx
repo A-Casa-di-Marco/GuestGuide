@@ -8,10 +8,8 @@ import { MAPS_URL, PARKING_IMG_BY_LANG, WHATSAPP_ASJA } from "@/lib/site";
 import { checkin, tCheckin } from "@/lib/content-checkin";
 import { ui, type Lang } from "@/lib/i18n";
 import { TCheckin } from "@/components/t-checkin";
-import { SectionCards } from "@/components/section-cards";
 import { PageHead } from "@/components/page-head";
-import { RulesAck } from "@/components/rules-ack";
-import { regoleCards } from "@/lib/legacy/regole-cards.generated";
+import { RulesReader } from "@/components/rules-reader";
 import { cn } from "@/lib/utils";
 import "@/app/permanenza/legacy-compat.css";
 
@@ -35,11 +33,37 @@ function presenzaCard(lang: Lang): CheckinSlide[] {
   ];
 }
 
-function selfSlides(lang: Lang): CheckinSlide[] {
-  return [
+const ACK_KEY = "marco-rules-ack";
+const ACK_DAYS = 30;
+
+/** Regole già accettate su questo telefono, durante questo soggiorno. */
+function hasAccepted(): boolean {
+  try {
+    return Date.now() - Number(localStorage.getItem(ACK_KEY) || 0) < ACK_DAYS * 86_400_000;
+  } catch {
+    return false;
+  }
+}
+
+function saveAccepted() {
+  try {
+    localStorage.setItem(ACK_KEY, String(Date.now()));
+  } catch {
+    // senza memoria del browser vale solo per questa visita
+  }
+}
+
+/** Le regole vengono prima: finché non sono accettate, i passi con il codice non ci sono. */
+function selfSlides(lang: Lang, accepted: boolean, onAccept: () => void): CheckinSlide[] {
+  const all: CheckinSlide[] = [
+    {
+      id: "regole",
+      title: ui.regoleSlideTitle[lang],
+      bullets: accepted ? [] : [ui.regoleSlideLead[lang]],
+      content: <RulesReader lang={lang} accepted={accepted} onAccept={onAccept} />,
+    },
     {
       id: "chiavi",
-      eyebrow: `1 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.s1Title, lang),
       image: "/assets/cancello-check-in.jpg",
       imageAlt: tCheckin(checkin.inBadgeGate, lang),
@@ -48,7 +72,6 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "keybox",
-      eyebrow: `2 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.keyboxTitle, lang),
       image: "/assets/keybox.webp",
       imageAlt: "KeyBox",
@@ -58,7 +81,6 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "condominiale",
-      eyebrow: `3 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.s2Title, lang),
       image: "/assets/giraasinistra.webp",
       imageAlt: tCheckin(checkin.s2Title, lang),
@@ -67,7 +89,6 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "destra",
-      eyebrow: `4 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.s3Title, lang),
       image: "/assets/giraadestra.webp",
       imageAlt: tCheckin(checkin.s3Title, lang),
@@ -76,7 +97,6 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "cancello-casa",
-      eyebrow: `5 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.s4Title, lang),
       image: "/assets/cancellocerchiato.webp",
       imageAlt: tCheckin(checkin.s4Title, lang),
@@ -85,7 +105,6 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "apri-casa",
-      eyebrow: `6 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.s5Title, lang),
       image: "/assets/cancello-casa.jpeg",
       imageAlt: tCheckin(checkin.s5Title, lang),
@@ -93,7 +112,6 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "parcheggio",
-      eyebrow: `7 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.s6Title, lang),
       image: PARKING_IMG_BY_LANG[lang] ?? PARKING_IMG_BY_LANG.it,
       imageAlt: tCheckin(checkin.s6Title, lang),
@@ -102,12 +120,18 @@ function selfSlides(lang: Lang): CheckinSlide[] {
     },
     {
       id: "chiavi-telecomando",
-      eyebrow: `8 · ${tCheckin(checkin.selfTitle, lang)}`,
       title: tCheckin(checkin.keysTitle, lang),
       image: "/assets/manuale-chiavi.jpg",
       imageAlt: tCheckin(checkin.keysTitle, lang),
       contain: true,
-      bullets: [],
+      bullets: [
+        ui.regoleSlideHint[lang]
+          .replace(
+            "<strong>",
+            `<a href="/permanenza/manuale?lang=${lang}" class="font-semibold underline underline-offset-2">`,
+          )
+          .replace("</strong>", "</a>"),
+      ],
       sections: [
         {
           title: tCheckin(checkin.remoteTitle, lang),
@@ -122,40 +146,26 @@ function selfSlides(lang: Lang): CheckinSlide[] {
       ],
       note: tCheckin(checkin.keysNote, lang),
     },
-    {
-      id: "regole",
-      eyebrow: `9 · ${tCheckin(checkin.selfTitle, lang)}`,
-      title: ui.regoleSlideTitle[lang],
-      image: "/assets/regole.png",
-      imageAlt: ui.regoleSlideTitle[lang],
-      contain: true,
-      bullets: [
-        ui.regoleSlideLead[lang],
-        ui.regoleSlideHint[lang]
-          .replace(
-            "<strong>",
-            `<a href="/permanenza/manuale?lang=${lang}" class="font-semibold underline underline-offset-2">`,
-          )
-          .replace("</strong>", "</a>"),
-      ],
-      content: (
-        <>
-          <SectionCards cards={regoleCards} lang={lang} />
-          <RulesAck lang={lang} />
-        </>
-      ),
-    },
   ];
+  const steps = all.map((slide, n) => ({ ...slide, eyebrow: `${n + 1} · ${tCheckin(checkin.selfTitle, lang)}` }));
+  return accepted ? steps : steps.slice(0, 1);
 }
 
 export function CheckInView({ lang }: { lang: Lang }) {
   const [mode, setMode] = useState<"presenza" | "self" | null>(null);
-  const slides = mode === "presenza" ? presenzaCard(lang) : mode === "self" ? selfSlides(lang) : [];
+  const [accepted, setAccepted] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  const accept = () => {
+    saveAccepted();
+    setAccepted(true);
+  };
+  const slides = mode === "presenza" ? presenzaCard(lang) : mode === "self" ? selfSlides(lang, accepted, accept) : [];
 
   // Link diretti dalla chat di Marco: /check-in#self e /check-in#presenza.
   useEffect(() => {
     const openFromHash = () => {
+      if (hasAccepted()) setAccepted(true);
       const key = window.location.hash.slice(1);
       if (key === "self" || key === "presenza") setMode(key);
     };
@@ -169,8 +179,13 @@ export function CheckInView({ lang }: { lang: Lang }) {
     const header = document.querySelector("header");
     const offset = header ? Math.round(header.getBoundingClientRect().height) + 8 : 0;
     if (contentRef.current) contentRef.current.style.scrollMarginTop = `${offset}px`;
-    contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [mode]);
+    // dopo la conferma aspetta che la finestra si chiuda, altrimenti lo scorrimento si interrompe
+    const id = window.setTimeout(
+      () => contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      accepted ? 350 : 0,
+    );
+    return () => window.clearTimeout(id);
+  }, [mode, accepted]);
 
   return (
     <>
@@ -259,6 +274,8 @@ export function CheckInView({ lang }: { lang: Lang }) {
           {mode === "self" ? (
             <div className="mt-6">
               <CheckinCarousel
+                key={accepted ? "passi" : "regole"}
+                initialSlide={accepted ? 1 : 0}
                 slides={slides}
                 ariaLabel={tCheckin(checkin.selfTitle, lang)}
                 prevLabel={tCheckin(checkin.prev, lang)}

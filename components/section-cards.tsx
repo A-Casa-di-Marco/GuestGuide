@@ -40,7 +40,7 @@ export type SectionCardData = {
   body: Record<Lang, string>;
 };
 
-const ICONS: Record<string, typeof KeyRound> = {
+export const ICONS: Record<string, typeof KeyRound> = {
   KeyRound,
   Wifi,
   MapPin,
